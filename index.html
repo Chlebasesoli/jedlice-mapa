@@ -104,7 +104,9 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 .dot{width:16px;height:16px;flex:none;border-radius:4px;transform:rotate(45deg);border:2px solid #fff;box-shadow:0 1px 3px #0009;background:var(--c)}
 .t .dot{margin:0 4px}
 .at{position:absolute;transform:translate(-50%,-50%)}.uk{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;pointer-events:none}.uk path{fill:#12332a;stroke:#fff;stroke-width:2;stroke-linejoin:round}.hz .uk{width:38px;height:38px;margin:-19px}.wi.hz .uk{width:28px;height:28px;margin:-14px}
-.hz .leaflet-vyh-pane,.nh .leaflet-vyh-pane{display:none}.uch{transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#d9480f;border:4px solid #fff;box-shadow:0 1px 5px #0007;box-sizing:border-box}.smt{font:700 24px/1.2 "Barlow Condensed",sans-serif;margin:0}#sm:not([hidden]){display:block}.cta:disabled{opacity:.45}
+.hz .leaflet-vyh-pane,.nh .leaflet-vyh-pane{display:none}.uch{transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#d9480f;border:4px solid #fff;box-shadow:0 1px 5px #0007;box-sizing:border-box}.smt{font:700 24px/1.2 "Barlow Condensed",sans-serif;margin:0}.lb.vys{transform:translate(-50%,-50%);background:var(--k);color:#fff;text-shadow:none;font:700 13px/1 Barlow,sans-serif;padding:4px 7px;border-radius:7px}.nh .vys,.mi .vys{display:none}
+#wch{position:absolute;left:10px;bottom:44px;z-index:900;display:flex;background:var(--bg);border-radius:22px;box-shadow:0 1px 8px #0005;white-space:nowrap}#wch[hidden]{display:none}#wch button{min-height:44px;border:0;background:none;color:inherit;font-weight:600;padding:0 6px 0 16px}#wch button+button{font-size:22px;padding:0 16px 0 8px}
+#sm:not([hidden]){display:block}.cta:disabled{opacity:.45}
 .lb{font:600 13px Barlow,sans-serif;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;color:#1b2a21;transform:translate(-50%,-50%);position:absolute}
 .lb.voda{color:#0b57a4;font-style:italic}.lb.teren{color:#6b3f16}.lb.obec{font:700 18px "Barlow Condensed",sans-serif}.lb.kr{font:700 22px "Barlow Condensed",sans-serif;color:#86198f}.lb.zn{transform:translate(16px,-50%)}.lb.kt{color:#6b3f16;font-size:12px;transform:translate(-50%,-50%)}
 .lb.off{visibility:hidden}
@@ -139,6 +141,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 <div id="map"></div>
 <details id="leg" open><summary>Vysvětlivky</summary><div id="lg"></div></details>
 <svg id="north" viewBox="-18 -26 36 44" aria-label="Sever"><g id="nr"><path d="M0-12 7 14 0 9-7 14z" fill="#1b2a21"/><text y="-14" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2a21" font-family="Barlow,sans-serif">S</text></g></svg>
+<div id="wch" hidden></div>
 <section class="tl" id="sm" hidden aria-label="Výhled z posedu"></section>
 <section id="info" hidden aria-live="polite"></section>
 <section class="tl" id="p-find" hidden><button class="x" data-x aria-label="Zavřít">×</button><h2>Hledat</h2><input id="q" type="search" placeholder="Posed, slanisko, místo nebo oddělení" aria-label="Hledat v mapě" autocomplete="off"><div id="qr"></div></section>
@@ -226,16 +229,17 @@ const jePosed=q=>/kaz|sed/.test(q.t),klicS=q=>q.t+':'+q.n,vyhled=q=>D.smery?.[kl
 const vysec=(x,y,v,R=120,W=30)=>{const a=(v+NA)*Math.PI/180,o=[[x,y]];for(let d=-W;d<=W;d+=5){const e=a+d*Math.PI/180;o.push([x+R*Math.sin(e),y+R*Math.cos(e)])}return o};
 function vitrPosed(q,w){const s=scent(q.x,q.y,w),v=vyhled(q);if(v==null)return s;const d=rozd(w*45+180,v);return d<=45?{p:s.p+200,c:2,t:'pach táhne do výhledu'}:d<=70?{p:s.p+(s.c<1?100:0),c:Math.max(1,s.c),t:'pach jde na kraj výhledu'+(s.p?`, ${s.t}`:'')}:s}
 function vykresli(){for(const t of ['kaz','sed']){const l=lay['z_'+t];if(l?.g){l.g.clearLayers();l.f(l.g)}}if(vg)vg.clearLayers();else{map.createPane('vyh').style.zIndex=410;map.getPane('vyh').style.pointerEvents='none';vg=L.layerGroup().addTo(map);vg.r=L.canvas({pane:'vyh'})}
- for(const q of D.z)if(jePosed(q)&&lay['z_'+q.t].on&&vyhled(q)!=null&&mir?.q!==q)L.polygon(P(vysec(q.x,q.y,vyhled(q))),{renderer:vg.r,color:'#12332a',weight:1.5,dashArray:'4 4',fillColor:'#fff',fillOpacity:.32,interactive:false}).addTo(vg)}
+ for(const q of D.z)if(jePosed(q)&&lay['z_'+q.t].on&&vyhled(q)!=null&&mir?.q!==q)L.polygon(P(vysec(q.x,q.y,vyhled(q))),{renderer:vg.r,color:'#12332a',weight:3,fillColor:'#fff',fillOpacity:.42,interactive:false}).addTo(vg),popV(q)}
+function popV(q){const a=(vyhled(q)+NA)*Math.PI/180;div('<span class="lb zn vys" style="--k:#12332a">výhled</span>',q.x+82*Math.sin(a),q.y+82*Math.cos(a)).addTo(vg)}
 const posedy=()=>D.z.filter(jePosed).sort((a,b)=>b.y-a.y),smiS=()=>D.smerUloz!==false;
-function mirit(q,rada){if(!mir){close();panel(false);if(tool)setTool('')}mir?.g?.remove();mir={q,rada,v:vyhled(q),g:L.layerGroup().addTo(map),zm:0};$('wrap').classList.add('mi');
+function mirit(q,rada){if(!mir){close();panel(false);if(tool)setTool('')}mir?.g?.remove();mir={q,rada,v:vyhled(q),g:L.layerGroup().addTo(map),zm:0};$('wrap').classList.add('mi');wg?.remove();chip();
  const mob=innerWidth<900;map.setView([q.y,q.x],.25,{animate:false});if(mob)map.panBy([0,map.getSize().y*.22],{animate:false});vykresli();mirKresli()}
 function mirNa(x,y){const q=mir.q;if(Math.hypot(x-q.x,y-q.y)<6)return;mir.v=Math.round(((Math.atan2(x-q.x,y-q.y)*180/Math.PI-NA)%360+360)%360);mir.zm=1;mirKresli()}
 function mirCary(){const {q,v,g}=mir;g.car?.remove();g.car=L.layerGroup().addTo(g);if(v==null)return;const a=(v+NA)*Math.PI/180,b=[q.x+100*Math.sin(a),q.y+100*Math.cos(a)];L.polygon(P(vysec(q.x,q.y,v,100)),{color:'#fff',weight:3,fillColor:'#ffd27a',fillOpacity:.45,interactive:false}).addTo(g.car);for(const [c,w] of [['#fff',8],['#d9480f',4]])L.polyline(P([[q.x,q.y],b]),{color:c,weight:w,interactive:false}).addTo(g.car)}
 function mirKresli(){const {q,v,g,rada}=mir,A=posedy(),n=A.filter(z=>vyhled(z)!=null).length;mirCary();g.up?.remove();if(v!=null){const a=(v+NA)*Math.PI/180;g.up=div('<div class="uch"></div>',q.x+100*Math.sin(a),q.y+100*Math.cos(a),1);g.up.options.draggable=true;g.up.addTo(g).on('drag',e=>{const p=g.up.getLatLng();mir.v=Math.round(((Math.atan2(p.lng-q.x,p.lat-q.y)*180/Math.PI-NA)%360+360)%360);mir.zm=1;mirCary();$('smt').textContent=smText()}).on('dragend',mirKresli)}
  $('sm').hidden=false;$('sm').innerHTML=`<h2>${esc(q.n)}</h2><p class="n" style="margin:2px 0 6px">${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}${rada?`, posed ${A.indexOf(q)+1} z ${A.length}, výhled má ${n}`:''}</p><p id="smt" class="smt">${smText()}</p><p id="sme" class="n" role="status"></p><button class="cta" data-sv="ok" ${v==null?'disabled':''}>${rada?'Uložit a další':'Uložit'}</button><div class="act">${rada?'<button data-sv="zpet">Předchozí</button><button data-sv="dal">Přeskočit</button>':''}<button data-sv="x">Konec</button></div>`}
 const smText=()=>mir.v==null?'Klepněte do mapy, kam se odtud hlavně kouká.':`Kouká ${VZ[Math.round(mir.v/45)%8]} (${mir.v}°)`;
-function mirKonec(){const q=mir?.q;mir?.g.remove();mir=null;$('sm').hidden=true;$('wrap').classList.remove('mi');vykresli();return q}
+function mirKonec(){const q=mir?.q;mir?.g.remove();mir=null;$('sm').hidden=true;$('wrap').classList.remove('mi');vykresli();wg?.addTo(map);chip();return q}
 async function mirUloz(){const {q,v,rada}=mir,k=klicS(q);D.smery={...D.smery,[k]:v};
  try{if(D.smerUloz)await Promise.race([D.smerUloz(k,v),new Promise(o=>setTimeout(o,6000))]);else localStorage.jedliceSmery=JSON.stringify(D.smery)}catch(e){console.error(e);if($('sme'))$('sme').textContent='Uložení se nepovedlo. Zkuste to znovu.';return}
  if(rada)mirDal(1);else{mirKonec();show(q.n,q.x,q.y,[['Zařízení',T[q.t][0]]],q.d)}}
@@ -258,7 +262,7 @@ function show(t,x,y,rows,note){
  const p=map.latLngToContainerPoint([y,x]),H=map.getSize();if(innerWidth<900&&p.y>H.y-$('info').offsetHeight-30)map.panBy([0,p.y-H.y*.22],{animate:false})}
 function close(){$('info').hidden=true;mark?.remove()}
 function panel(o){if(o)V3D.close();$('panel').hidden=!o;$('bl').setAttribute('aria-expanded',o);if(o){close();setTool('')}}
-function setTool(t){if(mir&&t)mirKonec();tool=t;V3D.close();$('wrap').classList.toggle('wi',t==='wind');$('wrap').classList.toggle('nh',t==='nah');map.getPane('lcr').style.opacity=t==='nah'?.4:1;for(const b of document.querySelectorAll('[data-t]')){const on=b.dataset.t===t;b.setAttribute('aria-expanded',on);$('p-'+b.dataset.t).hidden=!on}
+function setTool(t){if(mir&&t)mirKonec();tool=t;chip();if(wg)t==='nah'?wg.remove():wg.addTo(map);V3D.close();$('wrap').classList.toggle('wi',t==='wind');$('wrap').classList.toggle('nh',t==='nah');map.getPane('lcr').style.opacity=t==='nah'?.4:1;for(const b of document.querySelectorAll('[data-t]')){const on=b.dataset.t===t;b.setAttribute('aria-expanded',on);$('p-'+b.dataset.t).hidden=!on}
  if(t){$('panel').hidden=true;$('bl').setAttribute('aria-expanded',false);close()}
  if(t==='meas'){mp=[];meas()}else{mg?.remove();mg=null}
  if(t==='find'){find();if(innerWidth>900)$('q').focus()}if(t==='nah')nah();else if(H)hdraw();
@@ -389,7 +393,8 @@ async function wnacti(sila){if(wl||!sila&&wf&&Date.now()-wf.t<18e5)return;wl=tru
   const j=await q.json();wf={t:Date.now(),h:j.properties.timeseries.map(s=>{const i=s.data.instant.details;return[Date.parse(s.time),i.wind_from_direction,i.wind_speed,i.air_temperature]}).filter(s=>s[1]!=null&&s[2]!=null)};wf.e=0;try{localStorage.jedliceVitr=JSON.stringify(wf)}catch{}
  }catch(e){console.warn('vítr',e);wnacti.e=true;wl=false;whead();return}
  wnacti.e=false;wl=false;if(wm!=='ruc')wauto(wa);if(tool==='wind')windy()}
-function whead(){const q=wm==='auto'?wrow(wa||Date.now()):null,n=wrow(Date.now()),E=$('wn'),sip=d=>`<svg viewBox="-12 -12 24 24" width="26" height="26" aria-hidden="true" style="transform:rotate(${Math.round(d+180+NA)}deg)"><path d="M0-10 6 8 0 4-6 8z" fill="currentColor"/></svg>`;
+function chip(){const e=$('wch');e.hidden=wind<0||tool==='wind'||tool==='nah'||!!mir;if(!e.hidden)e.innerHTML=`<button data-c="o">Pach, vítr od ${SV[wind]}</button><button data-c="x" aria-label="Vypnout vítr">×</button>`}
+function whead(){chip();const q=wm==='auto'?wrow(wa||Date.now()):null,n=wrow(Date.now()),E=$('wn'),sip=d=>`<svg viewBox="-12 -12 24 24" width="26" height="26" aria-hidden="true" style="transform:rotate(${Math.round(d+180+NA)}deg)"><path d="M0-10 6 8 0 4-6 8z" fill="currentColor"/></svg>`;
  if(q)E.innerHTML=`<div class="wn">${sip(q[1])}<div><b>${wa?denS(q[0])+' '+hod(q[0]):'Teď'}: od ${SV[wi(q[1])]}</b><small>${ms1(q[2])} m/s${q[3]==null?'':`, ${Math.round(q[3])} °C`}${q[2]<1.5?'. Slabý vítr, může se točit.':''}</small></div></div>`;
  else if(wm==='ruc')E.innerHTML=`<div class="wn"><div><b>Ručně: od ${SV[wind]}</b><small>${n?`Podle předpovědi teď fouká od ${SV[wi(n[1])]}, ${ms1(n[2])} m/s.`:'Předpověď teď není k dispozici.'}</small></div></div>`;
  else E.innerHTML=`<p class="n">${wl?'Načítám vítr…':wnacti.e||wf?'Vítr se nepodařilo načíst. Zkontrolujte signál, nebo ho nastavte ručně.':'Načtěte vítr, nebo ho nastavte ručně.'}</p>`;
@@ -400,8 +405,11 @@ function whead(){const q=wm==='auto'?wrow(wa||Date.now()):null,n=wrow(Date.now()
 function windy(){if(!wm&&wind<0)wauto();else if(wm==='auto')wauto(wa);whead();$('rose').innerHTML=SK.map((s,i)=>`<button data-w="${i}" aria-pressed="${wm==='ruc'&&i===wind}" aria-label="Od ${SV[i]}">${s}</button>`).join('');
  wg?.remove();wg=null;if(wind<0||!G){$('wr').innerHTML='<p class="n">Mapa podle větru ukáže, kam od každého posedu táhne pach, a seřadí posedy.</p>';return}
  const A=D.z.filter(q=>/kaz|sed/.test(q.t)).map(q=>[q,vitrPosed(q,wind)]).sort((a,b)=>a[1].p-b[1].p),C=['#2f7d46','#d98a00','#b3261e'];
- wg=L.layerGroup(A.map(([q,s])=>L.polygon(P(cone(q.x,q.y,wind)),{color:C[s.c],weight:2,fillColor:C[s.c],fillOpacity:.35,interactive:false}))).addTo(map);
- $('wr').innerHTML=`<p class="n">Vítr od ${SV[wind]}. Pásy v mapě mají 300 m.</p>`+A.map(([q,s],i)=>`<button class="wk" data-i="${i}"><span>${esc(q.n)}<small>${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}, ${s.t}</small></span><span class="w w${s.c}">${WT[s.c]}</span></button>`).join('')+`<p class="n">Počítá se s mladým porostem 1–16 m po větru a s výhledem tam, kde je nastavený. Ne s tím, odkud zvěř opravdu chodí. V údolích a večer se vzduch točí, ověřte ho na místě.</p><div class="act"><button id="wo">Vypnout vítr</button></div>`+radaBtn();
+ wg=L.layerGroup().addTo(map);const wa0=(wind*45+180+NA)*Math.PI/180;
+ for(const [q,s] of A){const at=(R,d)=>[q.x+R*Math.sin(wa0+d*Math.PI/180),q.y+R*Math.cos(wa0+d*Math.PI/180)],o={color:C[s.c],weight:2.5,interactive:false};L.polygon(P(cone(q.x,q.y,wind)),{stroke:false,fillColor:C[s.c],fillOpacity:.2,interactive:false}).addTo(wg);
+  for(const d of [-13,0,13])for(const [a,b] of [[40,90],[125,175],[210,260]]){L.polyline(P([at(a,d),at(b,d)]),o).addTo(wg);L.polyline(P([at(b-16,d-(d?0:0)-500/b),at(b,d),at(b-16,d+500/b)]),o).addTo(wg)}
+  div(`<span class="lb zn vys" style="--k:${C[s.c]}">pach</span>`,...at(108,0)).addTo(wg)}
+ $('wr').innerHTML=`<p class="n">Vítr od ${SV[wind]}. Barevné pásy se šipkami ukazují, kam táhne pach (300 m). Bílá výseč je výhled z posedu.</p>`+A.map(([q,s],i)=>`<button class="wk" data-i="${i}"><span>${esc(q.n)}<small>${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}, ${s.t}</small></span><span class="w w${s.c}">${WT[s.c]}</span></button>`).join('')+`<p class="n">Počítá se s mladým porostem 1–16 m po větru a s výhledem tam, kde je nastavený. Ne s tím, odkud zvěř opravdu chodí. V údolích a večer se vzduch točí, ověřte ho na místě.</p><div class="act"><button id="wo">Vypnout vítr</button></div>`+radaBtn();
  $('wr').onclick=e=>{if(e.target.closest('[data-rada]')){radaStart();return}if(e.target.id==='wo'){wind=-1;wm='off';wa=null;windy();return}const b=e.target.closest('.wk');if(b){const q=A[b.dataset.i][0];goto(q.x,q.y,()=>show(q.n,q.x,q.y,[],q.d))}}}
 function meas(){mg?.remove();mg=L.layerGroup().addTo(map);if(mp.length>1)L.polyline(P(mp),{color:'#fff',weight:7,interactive:false}).addTo(mg),L.polyline(P(mp),{color:'#d9480f',weight:4,interactive:false}).addTo(mg);
  for(const q of mp)L.circleMarker([q[1],q[0]],{radius:6,color:'#fff',weight:2,fillColor:'#d9480f',fillOpacity:1,interactive:false}).addTo(mg);
@@ -444,7 +452,7 @@ function start(){
  $('kl').innerHTML=D.kry.map((k,i)=>`<button class="k" data-i="${i}"><b>${i+1}</b><span>${esc(k.j)}<small>${k.z} m n. m., posed ${esc(k.st)} ${k.ds<5?'přímo v krytu':m(k.ds)+' od okraje'}</small></span><span>${ha(k.ha)}</span></button>`).join('');
  $('kl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=D.kry[i];if(!lay.kry.on)$('l-kry').click();panel(false);map.setView([k.y,k.x],-.5,{animate:false});kryt(k,i)};
  if(!D.smery){try{D.smery=JSON.parse(localStorage.jedliceSmery||'{}')}catch{D.smery={}}}
- vykresli();$('tg').addEventListener('change',vykresli);$('vb').onclick=e=>{if(e.target.closest('[data-rada]'))radaStart()};$('sm').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v==='ok')mirUloz();else if(v==='dal')mirDal(1);else if(v==='zpet')mirDal(-1);else if(v==='x')mirKonec()};
+ vykresli();$('tg').addEventListener('change',vykresli);$('vb').onclick=e=>{if(e.target.closest('[data-rada]'))radaStart()};$('wch').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c==='o')setTool('wind');else if(c==='x'){wind=-1;wm='off';wa=null;windy()}};$('sm').onclick=e=>{const v=e.target.closest('[data-sv]')?.dataset.sv;if(v==='ok')mirUloz();else if(v==='dal')mirDal(1);else if(v==='zpet')mirDal(-1);else if(v==='x')mirKonec()};
  $('bl').onclick=()=>{if(mir)mirKonec();$('vb').innerHTML=radaBtn();panel($('panel').hidden)};$('px').onclick=()=>panel(false);
  {const n=ll(3200,3200),up=[0,100].map(t=>ll(3200,3200+t)),e=ll(3300,3200),kx=[e[0]-n[0],e[1]-n[1]],ky=[up[1][0]-n[0],up[1][1]-n[1]],det=kx[0]*ky[1]-ky[0]*kx[1];NA=Math.atan2(-ky[0]/det,kx[0]/det)*180/Math.PI;$('nr').setAttribute('transform',`rotate(${NA.toFixed(1)})`)}
  for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{if(b.dataset.t==='nah'){hv=-1;hs=''}setTool(tool===b.dataset.t?'':b.dataset.t)};
