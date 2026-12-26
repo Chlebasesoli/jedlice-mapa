@@ -71,6 +71,8 @@ header h1{font-size:25px;flex:1}
 #bar button[aria-expanded=true]{background:#ffd27a;color:#1b2a21}
 #bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tl h2{font-size:26px;padding-top:4px}
+.wn{display:flex;gap:12px;align-items:center;margin:4px 0 10px}.wn svg{flex:none;width:38px;height:38px;color:var(--acc)}.wn b{font-size:19px;display:block}.wn small{color:var(--mut);font-size:15px}
+.wh{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}.wh button{flex:none;width:66px;border:1px solid var(--line);background:var(--soft);color:inherit;border-radius:10px;padding:6px 2px;display:grid;justify-items:center;gap:2px}.wh small{font-size:13px;color:var(--mut)}.wh b{font-size:15px}.wh button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.wh button[aria-pressed=true] small{color:#fff}
 #rose{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 #rose button{min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-weight:600}
 #rose button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -138,7 +140,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 <svg id="north" viewBox="-18 -26 36 44" aria-label="Sever"><g id="nr"><path d="M0-12 7 14 0 9-7 14z" fill="#1b2a21"/><text y="-14" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2a21" font-family="Barlow,sans-serif">S</text></g></svg>
 <section id="info" hidden aria-live="polite"></section>
 <section class="tl" id="p-find" hidden><button class="x" data-x aria-label="Zavřít">×</button><h2>Hledat</h2><input id="q" type="search" placeholder="Posed, slanisko, místo nebo oddělení" aria-label="Hledat v mapě" autocomplete="off"><div id="qr"></div></section>
-<section class="tl" id="p-wind" hidden><button class="x" data-x aria-label="Zavřít">×</button><h2>Vítr a posedy</h2><p class="n">Odkud fouká?</p><div id="rose"></div><div id="wr"></div></section>
+<section class="tl" id="p-wind" hidden><button class="x" data-x aria-label="Zavřít">×</button><h2>Vítr a posedy</h2><div id="wn" aria-live="polite"></div><div id="wh"></div><h3>Nastavit ručně</h3><p class="n" style="margin:0">Když na místě fouká jinak, vyberte odkud.</p><div id="rose"></div><div id="wr"></div></section>
 <section class="tl" id="p-nah" hidden><button class="x" data-x aria-label="Zavřít">×</button><div id="nb"></div></section>
 <section class="tl" id="p-meas" hidden><button class="x" data-x aria-label="Zavřít">×</button><h2>Měření</h2><div id="mr"></div></section>
 <section id="panel" hidden>
@@ -234,7 +236,7 @@ function setTool(t){tool=t;V3D.close();$('wrap').classList.toggle('wi',t==='wind
  if(t){$('panel').hidden=true;$('bl').setAttribute('aria-expanded',false);close()}
  if(t==='meas'){mp=[];meas()}else{mg?.remove();mg=null}
  if(t==='find'){find();if(innerWidth>900)$('q').focus()}if(t==='nah')nah();else if(H)hdraw();
- if(t==='wind'){windy();if(innerWidth<900)map.fitBounds(P(D.hon),{paddingTopLeft:[4,4],paddingBottomRight:[4,map.getSize().y*.46],animate:false})}}
+ if(t==='wind'){windy();wnacti();if(innerWidth<900)map.fitBounds(P(D.hon),{paddingTopLeft:[4,4],paddingBottomRight:[4,map.getSize().y*.46],animate:false})}}
 let mp=[],mg,wg;
 // ---------- naháňka ----------
 let H=null,hv=-1,hs='',hg,MY={};
@@ -350,12 +352,31 @@ function find(){const v=norm($('q').value.trim()),A=[...D.z.map(q=>[q.n,T[q.t][0
  const h=(v?A.filter(a=>norm(a[0]+' '+a[1]).includes(v)):A.filter(a=>/Kazatelny|Sedačky/.test(a[1]))).slice(0,30);
  $('qr').innerHTML=h.length?h.map((a,i)=>`<button class="wk" data-i="${i}"><span>${esc(a[0])}<small>${esc(a[1])}</small></span></button>`).join(''):'<p class="n">Nic takového v mapě není. Zkuste číslo oddělení, třeba 618.</p>';
  $('qr').onclick=e=>{const b=e.target.closest('button');if(b)h[b.dataset.i][2]()}}
-function windy(){$('rose').innerHTML=SK.map((s,i)=>`<button data-w="${i}" aria-pressed="${i===wind}" aria-label="Od ${SV[i]}">${s}</button>`).join('');
- wg?.remove();wg=null;if(wind<0||!G){$('wr').innerHTML='<p class="n">Vyberte směr. Mapa ukáže, kam od každého posedu táhne pach, a seřadí posedy.</p>';return}
+// předpověď větru: MET Norway (yr.no), střed honitby; po hodinách, dál po 6 hodinách
+let wf=null,wa=null,wm='',wl=false;
+try{wf=JSON.parse(localStorage.jedliceVitr||'null')}catch{}
+const wi=d=>Math.round(d/45)%8,ms1=v=>v.toFixed(1).replace('.',','),hod=t=>new Date(t).toLocaleTimeString('cs-CZ',{hour:'numeric',minute:'2-digit'}),denS=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?'dnes':['ne','po','út','st','čt','pá','so'][d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.'};
+const wrow=t=>{if(!wf?.h?.length)return null;let b=null;for(const q of wf.h)if(!b||Math.abs(q[0]-t)<Math.abs(b[0]-t))b=q;return b&&Math.abs(b[0]-t)<=36e5*3.1?b:null};
+function wauto(t){const q=wrow(t||Date.now());if(!q)return false;wa=t||null;wm='auto';wind=wi(q[1]);return true}
+async function wnacti(sila){if(wl||!sila&&wf&&Date.now()-wf.t<18e5)return;wl=true;whead();
+ try{const c=new AbortController,k=setTimeout(()=>c.abort(),12000),q=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=48.744&lon=14.791&altitude=680',{signal:c.signal});clearTimeout(k);if(!q.ok)throw new Error(q.status);
+  const j=await q.json();wf={t:Date.now(),h:j.properties.timeseries.map(s=>{const i=s.data.instant.details;return[Date.parse(s.time),i.wind_from_direction,i.wind_speed,i.air_temperature]}).filter(s=>s[1]!=null&&s[2]!=null)};wf.e=0;try{localStorage.jedliceVitr=JSON.stringify(wf)}catch{}
+ }catch(e){console.warn('vítr',e);wnacti.e=true;wl=false;whead();return}
+ wnacti.e=false;wl=false;if(wm!=='ruc')wauto(wa);if(tool==='wind')windy()}
+function whead(){const q=wm==='auto'?wrow(wa||Date.now()):null,n=wrow(Date.now()),E=$('wn'),sip=d=>`<svg viewBox="-12 -12 24 24" width="26" height="26" aria-hidden="true" style="transform:rotate(${Math.round(d+180+NA)}deg)"><path d="M0-10 6 8 0 4-6 8z" fill="currentColor"/></svg>`;
+ if(q)E.innerHTML=`<div class="wn">${sip(q[1])}<div><b>${wa?denS(q[0])+' '+hod(q[0]):'Teď'}: od ${SV[wi(q[1])]}</b><small>${ms1(q[2])} m/s${q[3]==null?'':`, ${Math.round(q[3])} °C`}${q[2]<1.5?'. Slabý vítr, může se točit.':''}</small></div></div>`;
+ else if(wm==='ruc')E.innerHTML=`<div class="wn"><div><b>Ručně: od ${SV[wind]}</b><small>${n?`Podle předpovědi teď fouká od ${SV[wi(n[1])]}, ${ms1(n[2])} m/s.`:'Předpověď teď není k dispozici.'}</small></div></div>`;
+ else E.innerHTML=`<p class="n">${wl?'Načítám vítr…':wnacti.e||wf?'Vítr se nepodařilo načíst. Zkontrolujte signál, nebo ho nastavte ručně.':'Načtěte vítr, nebo ho nastavte ručně.'}</p>`;
+ let s='';if(n){const now=Date.now(),R=wf.h.filter(q=>q[0]>now-18e5&&q[0]<now+36*36e5),lov=H?wf.h.filter(q=>{const d=new Date(q[0]),[y,m,a]=H.den.split('-').map(Number);return d.getFullYear()===y&&d.getMonth()===m-1&&d.getDate()===a&&d.getHours()>=6&&d.getHours()<=16&&!R.includes(q)}):[];
+  s=`<div class="wh" role="group" aria-label="Předpověď po hodinách"><button data-t0="" aria-pressed="${wm==='auto'&&!wa}"><small>dnes</small>${sip(n[1])}<b>Teď</b><small>${ms1(n[2])}</small></button>${[...R.slice(1),...lov].map(q=>`<button data-t0="${q[0]}" aria-pressed="${wm==='auto'&&wa===q[0]}" aria-label="${denS(q[0])} ${hod(q[0])}, vítr od ${SV[wi(q[1])]}, ${ms1(q[2])} metru za sekundu"><small>${lov.includes(q)?'naháňka':denS(q[0])}</small>${sip(q[1])}<b>${hod(q[0])}</b><small>${ms1(q[2])}</small></button>`).join('')}</div>`}
+ const old=$('wh').querySelector('.wh')?.scrollLeft||0;
+ $('wh').innerHTML=s+`<div class="act" style="margin-top:8px"><button data-obn ${wl?'disabled':''}>${wl?'Načítám…':'Načíst aktuální vítr'}</button></div>${wf?`<p class="n">Předpověď yr.no (MET Norway) pro střed honitby, načteno ${denS(wf.t)} v ${hod(wf.t)}. Rychlost v m/s, šipka ukazuje, kam vítr fouká. Není to měření na místě.</p>`:''}`;const g=$('wh').querySelector('.wh');if(g)g.scrollLeft=old}
+function windy(){if(!wm&&wind<0)wauto();else if(wm==='auto')wauto(wa);whead();$('rose').innerHTML=SK.map((s,i)=>`<button data-w="${i}" aria-pressed="${wm==='ruc'&&i===wind}" aria-label="Od ${SV[i]}">${s}</button>`).join('');
+ wg?.remove();wg=null;if(wind<0||!G){$('wr').innerHTML='<p class="n">Mapa podle větru ukáže, kam od každého posedu táhne pach, a seřadí posedy.</p>';return}
  const A=D.z.filter(q=>/kaz|sed/.test(q.t)).map(q=>[q,scent(q.x,q.y,wind)]).sort((a,b)=>a[1].p-b[1].p),C=['#2f7d46','#d98a00','#b3261e'];
  wg=L.layerGroup(A.map(([q,s])=>L.polygon(P(cone(q.x,q.y,wind)),{color:C[s.c],weight:2,fillColor:C[s.c],fillOpacity:.35,interactive:false}))).addTo(map);
  $('wr').innerHTML=`<p class="n">Vítr od ${SV[wind]}. Pásy v mapě mají 300 m.</p>`+A.map(([q,s],i)=>`<button class="wk" data-i="${i}"><span>${esc(q.n)}<small>${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}, ${s.t}</small></span><span class="w w${s.c}">${WT[s.c]}</span></button>`).join('')+`<p class="n">Počítá se jen s mladým porostem 1–16 m po větru, ne s tím, odkud zvěř opravdu chodí. V údolích a večer se vzduch točí, ověřte ho na místě.</p><div class="act"><button id="wo">Vypnout vítr</button></div>`;
- $('wr').onclick=e=>{if(e.target.id==='wo'){wind=-1;windy();return}const b=e.target.closest('.wk');if(b){const q=A[b.dataset.i][0];goto(q.x,q.y,()=>show(q.n,q.x,q.y,[],q.d))}}}
+ $('wr').onclick=e=>{if(e.target.id==='wo'){wind=-1;wm='off';wa=null;windy();return}const b=e.target.closest('.wk');if(b){const q=A[b.dataset.i][0];goto(q.x,q.y,()=>show(q.n,q.x,q.y,[],q.d))}}}
 function meas(){mg?.remove();mg=L.layerGroup().addTo(map);if(mp.length>1)L.polyline(P(mp),{color:'#fff',weight:7,interactive:false}).addTo(mg),L.polyline(P(mp),{color:'#d9480f',weight:4,interactive:false}).addTo(mg);
  for(const q of mp)L.circleMarker([q[1],q[0]],{radius:6,color:'#fff',weight:2,fillColor:'#d9480f',fillOpacity:1,interactive:false}).addTo(mg);
  if(mp.length<2){$('mr').innerHTML=`<p class="n">${mp.length?'Klepněte na další bod.':'Klepněte do mapy na začátek a pak na další body.'}</p>`;return}
@@ -400,7 +421,7 @@ function start(){
  {const n=ll(3200,3200),up=[0,100].map(t=>ll(3200,3200+t)),e=ll(3300,3200),kx=[e[0]-n[0],e[1]-n[1]],ky=[up[1][0]-n[0],up[1][1]-n[1]],det=kx[0]*ky[1]-ky[0]*kx[1];NA=Math.atan2(-ky[0]/det,kx[0]/det)*180/Math.PI;$('nr').setAttribute('transform',`rotate(${NA.toFixed(1)})`)}
  for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{if(b.dataset.t==='nah'){hv=-1;hs=''}setTool(tool===b.dataset.t?'':b.dataset.t)};
  for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>setTool('');
- $('q').oninput=find;$('rose').onclick=e=>{const b=e.target.closest('button');if(b){wind=+b.dataset.w;windy()}};
+ $('q').oninput=find;$('rose').onclick=e=>{const b=e.target.closest('button');if(b){wind=+b.dataset.w;wm='ruc';wa=null;windy()}};$('wh').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('obn' in b.dataset){wm='auto';wa=null;wnacti(1).then(()=>{if(wauto())windy()})}else{wauto(b.dataset.t0?+b.dataset.t0:null);windy()}};
  $('mx').oninput=e=>{mix=+e.target.value;setMix()};
  addEventListener('keydown',e=>{if(e.key==='Escape'){panel(false);setTool('');close()}});
  map.setMaxBounds([[D.b[1]-7000,D.b[0]-600],[D.b[3]+600,D.b[2]+600]]);map.fitBounds(ho,{padding:[6,6],animate:false});
