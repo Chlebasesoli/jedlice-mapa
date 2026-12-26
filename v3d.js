@@ -1,9 +1,10 @@
-// 3D pohled na leč: terén z info.png (4 m), povrch z mapových dlaždic, stromy podle výšek korun z června 2025.
+// 3D pohled na leč: terén z info.png (4 m), povrch z mapových dlaždic, stromy na místech skutečných korun z června 2025.
 // Otevírá ho index.html: V3D.open(kontext, číslo leče, stanoviště).
 window.V3D = (() => {
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.128.0/';
   const load = s => new Promise((ok, bad) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = () => bad(new Error(s)); document.head.appendChild(e) });
   const img = s => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = s });
+  let KOR; const koruny = () => KOR ||= img('b/koruny.png').then(i => { if (!i) { KOR = null; return null } const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: x.getImageData(0, 0, i.width, i.height).data } });
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let S = null, gen = 0;
   const box = () => document.getElementById('v3');
@@ -70,16 +71,19 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
 { float d=distance(cameraPosition,vG),k=exp(-d/90.); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.30,.36,.17),vec3(.40,.31,.19),smoothstep(.35,.7,ns(vG.xz*.16))),uN*.68*step(.5,diffuseColor.a)); float n=ns(vG.xz*.45)*.5+ns(vG.xz*2.1+7.)*.3*exp(-d/45.)+ns(vG.xz*8.)*.3*exp(-d/14.); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.62+.75*n),k); }`);
     };
     scene.add(new THREE.Mesh(g, mat));
-    // stromy: hustota a výška podle růstové fáze, rozmístění je náhodné
+    // stromy: skutečné vrcholy korun z června 2025 (koruny.png, mřížka 2 m, výška ×5), v houštinách doplněné náhodným výsevem
     const forest = new THREE.Group(); scene.add(forest); {
       let seed = 7 + i; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const road = new Set(), mark = (a, w) => { for (let n = 1; n < a.length; n++) { const [ax, ay] = a[n - 1], [ux, uy] = a[n], L = Math.hypot(ux - ax, uy - ay), m = Math.ceil(L / 2) || 1; for (let j = 0; j <= m; j++) { const X = ax + (ux - ax) * j / m, Y = ay + (uy - ay) * j / m; for (let p = -w; p <= w; p++) for (let q = -w; q <= w; q++) road.add(Math.round(X / 3) + p + '_' + (Math.round(Y / 3) + q)) } } };
       C.D.udr.forEach(a => mark(a, 1)); C.D.neu.forEach(a => mark(a, 0)); if (l.dr) for (let u = 0; u < l.dr.length; u++) { const a = []; for (let t = 0; t <= 1.001; t += .05) a.push(way(l, (u + .5) / l.dr.length, t)); mark(a, 1) }
       const HT = [0, [1.2, 2.8], [3.5, 5.5], [8, 14], [16, 21], [22, 28]], SP = [0, 9, 6, 6.5, 8.5, 10], con = [], dec = [];
-      for (let f = 1; f < 6; f++) { const s = SP[f]; for (let y = y0; y < y1; y += s) for (let x = x0; x < x1; x += s) {
-        const X = x + (rnd() - .5) * s * .9, Y = y + (rnd() - .5) * s * .9, q = C.info(X, Y); if (!q || q.f !== f || q.z === 1 && rnd() < .5 || q.z === 4) continue;
-        if (road.has(Math.round(X / 3) + '_' + Math.round(Y / 3)) || !inside(X, Y) || l.st.some(t => Math.hypot(t.x - X, t.y - Y) < 13)) continue;
-        (q.d === 2 || q.d === 4 || q.d === 5 ? dec : con).push([X, Y, q.v >= 1 ? q.v * (.82 + rnd() * .2) : HT[f][0] + rnd() * (HT[f][1] - HT[f][0]), q.d, rnd()]) } }
+      const KO = await koruny(), stoji = (X, Y) => !road.has(Math.round(X / 3) + '_' + Math.round(Y / 3)) && inside(X, Y) && !l.st.some(t => Math.hypot(t.x - X, t.y - Y) < 13), list = d => d === 2 || d === 4 || d === 5;
+      if (KO) { const T = []; for (let r = Math.max(0, Math.floor((6300 - y1) / 2)); r < Math.min(KO.h, (6300 - y0) / 2); r++) for (let c = Math.max(0, Math.floor((x0 - 1200) / 2)); c < Math.min(KO.w, (x1 - 1200) / 2); c++) { const v = KO.d[(r * KO.w + c) * 4]; if (v) T.push([1200 + c * 2 + .3 + rnd() * 1.4, 6300 - r * 2 - .3 - rnd() * 1.4, v / 5]) }
+        const dil = Math.min(1, 45000 / (T.length || 1)); for (const [X, Y, H] of T) { if (rnd() > dil || !stoji(X, Y)) continue; const w = C.info(X, Y); if (!w || w.z === 4) continue; (list(w.d) ? dec : con).push([X, Y, H, w.d, rnd()]) } }
+      for (let f = 1; f < (KO ? 4 : 6); f++) { const s = SP[f]; for (let y = y0; y < y1; y += s) for (let x = x0; x < x1; x += s) {
+        const X = x + (rnd() - .5) * s * .9, Y = y + (rnd() - .5) * s * .9, q = C.info(X, Y); if (!q || q.f !== f || q.z === 1 && rnd() < .5 || q.z === 4 || KO && (!q.t || rnd() < .4)) continue;
+        if (!stoji(X, Y)) continue;
+        (list(q.d) ? dec : con).push([X, Y, q.v >= 1 ? q.v * (.82 + rnd() * .2) : HT[f][0] + rnd() * (HT[f][1] - HT[f][0]), q.d, rnd()]) } }
       const put = (A, geo, w, col, lift) => { if (!A.length) return; const M = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#fff', vertexColors: !!geo.attributes.color }), A.length), o = new THREE.Object3D(), c = new THREE.Color(); A.forEach(([x, y, H, d, r, thick], n) => { o.position.copy(V(x, y, -.3)); const R = thick || Math.max(.7, H * w); if (lift) { const b = H > 15 ? H * .38 : H > 7 ? H * .12 : 0; o.position.y += b; H -= b } o.scale.set(R, H, R); o.rotation.y = r * 6; o.updateMatrix(); M.setMatrixAt(n, o.matrix); M.setColorAt(n, c.set(col(d)).offsetHSL(0, 0, (r - .5) * .07)) }); M.frustumCulled = false; forest.add(M) };
       const shade = q => { const p = q.attributes.position, c = []; for (let n = 0; n < p.count; n++) { const v = .62 + .7 * Math.max(0, Math.min(1, p.getY(n))); c.push(v, v, v) } q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)) };
       const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, .5, 0); shade(cone); put(con, cone, .15, d => d === 3 ? '#4d7a6a' : '#2f6240', 1);

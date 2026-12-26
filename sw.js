@@ -1,6 +1,6 @@
 // Offline: jednou načtená mapa funguje i bez signálu. Mezipaměť má vlastní předponu, 3D aplikaci na stejné doméně se nesahá.
-const VER = 'porosty-2', LIVE = /firestore\.googleapis|identitytoolkit|securetoken/;
-const CORE = ['./', 'index.html', 'brana.js', 'standalone.js', 'config.js', 'v3d.js', 'data.json', 'manifest.webmanifest', 'icon-192.png', 'b/info.png', 'b/vys.png', 'b/por.jpg', 'b/rel.jpg', 'b/ort.jpg', 'b/drv.jpg'];
+const VER = 'porosty-3', LIVE = /firestore\.googleapis|identitytoolkit|securetoken/;
+const CORE = ['./', 'index.html', 'brana.js', 'standalone.js', 'config.js', 'v3d.js', 'data.json', 'manifest.webmanifest', 'icon-192.png', 'b/info.png', 'b/vys.png', 'b/koruny.png', 'b/por.jpg', 'b/rel.jpg', 'b/ort.jpg', 'b/drv.jpg'];
 const KUSY = []; for (const l of ['por', 'ort', 'rel', 'drv']) for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) KUSY.push(`b/${l}_${r}_${c}.jpg`);
 self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(VER); await c.addAll(CORE); for (const u of KUSY) await c.add(u).catch(() => { }); self.skipWaiting() })()));
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('porosty-') && k !== VER) await caches.delete(k); await self.clients.claim() })()));
