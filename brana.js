@@ -19,6 +19,10 @@ export async function data() {
   let tajne = {};
   if (s.klic) tajne = await desifruj(s.klic); else if (s.json) tajne = JSON.parse(s.json);
   for (const k of KLICE) pub[k] = Array.isArray(tajne[k]) ? tajne[k] : [];
+  // výhledy posedů: azimuty, nastavují členové s právem upravovat, ostatní je jen vidí
+  const V = sa.db.doc('nastaveni/porostni-smery');
+  try { const v = await V.get(); pub.smery = v.exists ? v.data().s || {} : {}; } catch (e) { console.warn(e); pub.smery = {}; }
+  pub.smerUloz = sa.role === 'admin' || sa.role === 'edit' ? (k, v) => V.set({ s: { [k]: v }, t: Date.now(), autor: sa.email }, { merge: true }) : false;
   return pub;
 }
 
