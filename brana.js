@@ -23,6 +23,14 @@ export async function data() {
   const V = sa.db.doc('nastaveni/porostni-smery');
   try { const v = await V.get(); pub.smery = v.exists ? v.data().s || {} : {}; } catch (e) { console.warn(e); pub.smery = {}; }
   pub.smerUloz = sa.role === 'admin' || sa.role === 'edit' ? (k, v) => V.set({ s: { [k]: v }, t: Date.now(), autor: sa.email }, { merge: true }) : false;
+  // zápisy pozorování: kolekce denik, kterou pravidla databáze už členům povolují, odlišené polem zid
+  const P = sa.db.collection('denik'), jm = window.firebase.auth().currentUser?.displayName || sa.email.split('@')[0];
+  pub.poz = {
+    smi: sa.role === 'admin' || sa.role === 'edit', spravce: sa.role === 'admin', ja: sa.email,
+    sleduj: f => P.where('zid', '==', 'porostni-mapa').onSnapshot(q => f(q.docs.map(d => ({ ...d.data(), id: d.id }))), e => console.warn('zápisy', e)),
+    pridej: z => P.add({ ...z, zid: 'porostni-mapa', t: Date.now(), autor: sa.email, jm }),
+    smaz: id => P.doc(id).delete(),
+  };
   return pub;
 }
 
