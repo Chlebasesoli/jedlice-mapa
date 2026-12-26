@@ -293,15 +293,15 @@ function cek(){const O=okna();ck=Math.min(ck,O.length-1);const o=O[ck],r=wm==='r
  <label class="t"><input type="checkbox" id="nz" ${nouze?'checked':''}><span>Je doba nouze<small>Vyřadí posedy do 200 m od slaniska nebo krmelce, kde se v době nouze lovit nesmí. Zákon ji nemá určenou datem, rozhodněte podle počasí a sněhu.</small></span></label>
  <p class="n">Je to pomůcka podle větru, porostu, výhledu, úlovků a zápisů. Neslibuje zvěř a neví, jestli už tam někdo sedí. Rezervaci ověřte v iHonitbě.</p>`}
 // ---------- zápis pozorování ----------
-const ZD={c:['Černá','#111827','Č'],s:['Srnčí','#a16207','S'],v:['Vysoká','#9a3412','V'],l:['Liška','#ea580c','L'],r:['Rys','#be185d','R'],j:['Jiné','#475569','?']},ZK={vid:['Viděno',90],sto:['Stopy',180],leh:['Lehniště',180],pre:['Přechod',730],kal:['Kaliště',730],sko:['Škoda',365]};
+const ZD={c:['Černá','#111827','Č'],s:['Srnčí','#a16207','S'],v:['Vysoká','#9a3412','V'],l:['Liška','#ea580c','L'],r:['Rys','#be185d','R'],j:['Jiné','#475569','?']},ZK={vid:['Viděno',90],sto:['Stopy',180],tru:['Trus',180],leh:['Lehniště',180],pre:['Přechod',730],kal:['Kaliště',730],sko:['Škoda',365]};
 let pozL=[],zp=null,zg=null,zpP={k:'vid',d:'c'};
 const pozOk=p=>p&&ZD[p.d]&&ZK[p.k]&&isFinite(p.x)&&isFinite(p.y)&&isFinite(p.cas),smiZ=()=>!D.poz||D.poz.smi;
-function pozNove(a){pozL=a.filter(pozOk).sort((x,y)=>y.cas-x.cas);const l=lay.poz;if(l?.g){l.g.clearLayers();l.f(l.g)}if(tool==='zap'&&!zp)zap();if(tool==='cek')cek()}
-const pozUloz=()=>{try{localStorage.jedlicePoz=JSON.stringify(pozL)}catch{}},pred=t=>{const h=(Date.now()-t)/36e5;return h<1?'před chvílí':h<24?`před ${Math.round(h)} h`:h<48?'včera':`před ${Math.round(h/24)} dny`};
+function pozNove(a){pozL=[...a.filter(p=>!p.pevny),...(D.zap||[])].filter(pozOk).sort((x,y)=>y.cas-x.cas);const l=lay.poz;if(l?.g){l.g.clearLayers();l.f(l.g)}if(tool==='zap'&&!zp)zap();if(tool==='cek')cek()}
+const pozUloz=()=>{try{localStorage.jedlicePoz=JSON.stringify(pozL.filter(p=>!p.pevny))}catch{}},pred=t=>{const h=(Date.now()-t)/36e5;return h<1?'před chvílí':h<24?`před ${Math.round(h)} h`:h<48?'včera':`před ${Math.round(h/24)} dny`};
 const pozN=p=>`${ZK[p.k][0]}: ${ZD[p.d][0].toLowerCase()}${p.n>1?` ${p.n}×`:''}`;
 function pozVrstva(g){for(const p of pozL){const s=(Date.now()-p.cas)/864e5,li=ZK[p.k][1];if(s>li)continue;div(`<div class="at"><div class="pz" style="--c:${ZD[p.d][1]};opacity:${Math.max(.4,1-s/li).toFixed(2)}"><b>${ZD[p.d][2]}</b></div></div>`,p.x,p.y,1).on('click',()=>pozKarta(p)).addTo(g)}}
-function pozKarta(p){if(tool==='zap'||mir){show('',p.x,p.y);return}const d=new Date(p.cas);show(pozN(p),p.x,p.y,[['Kdy',`${d.getDate()}. ${d.getMonth()+1}. ${hod(p.cas)}, ${pred(p.cas)}`],...(p.jm?[['Zapsal',p.jm]]:[])],p.tx);
- if(!D.poz||D.poz.spravce||p.autor===D.poz.ja){const b=document.createElement('button');b.textContent='Smazat zápis';let j=0;b.onclick=async()=>{if(!j){j=1;b.textContent='Opravdu smazat?';return}try{if(D.poz)await cekej(D.poz.smaz(p.id));else{pozNove(pozL.filter(q=>q!==p));pozUloz()}close()}catch(e){console.error(e);b.textContent='Nepovedlo se'}};$('info').querySelector('.act').append(b)}}
+function pozKarta(p){if(tool==='zap'||mir){show('',p.x,p.y);return}const d=new Date(p.cas);show(pozN(p),p.x,p.y,[['Kdy',`${d.getDate()}. ${d.getMonth()+1}. ${p.den?d.getFullYear():hod(p.cas)+', '+pred(p.cas)}`],...(p.jm?[['Zapsal',p.jm]]:[])],p.tx);
+ if(!p.pevny&&(!D.poz||D.poz.spravce||p.autor===D.poz.ja)){const b=document.createElement('button');b.textContent='Smazat zápis';let j=0;b.onclick=async()=>{if(!j){j=1;b.textContent='Opravdu smazat?';return}try{if(D.poz)await cekej(D.poz.smaz(p.id));else{pozNove(pozL.filter(q=>q!==p));pozUloz()}close()}catch(e){console.error(e);b.textContent='Nepovedlo se'}};$('info').querySelector('.act').append(b)}}
 const cekej=p=>Promise.race([p,new Promise(o=>setTimeout(o,5000))]);
 const mistni=t=>{const d=new Date(t-new Date(t).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
 function zapNa(x,y){if(!smiZ())return;zp={x:Math.round(x),y:Math.round(y),k:zp?.k||zpP.k,d:zp?.d||zpP.d,n:zp?.n||1,cas:zp?.cas||Date.now(),tx:zp?.tx||''};zg?.remove();zg=L.circleMarker([y,x],{radius:13,color:'#d9480f',weight:5,fillColor:'#fff',fillOpacity:.6,interactive:false}).addTo(map);
@@ -545,7 +545,7 @@ function start(){
  map.setMaxBounds([[D.b[1]-7000,D.b[0]-600],[D.b[3]+600,D.b[2]+600]]);map.fitBounds(ho,{padding:[6,6],animate:false});
  if(innerWidth<700)$('leg').open=false;
  
- setBase('por');K.forEach(app);
+ setBase('por');K.forEach(app);if(D.zap?.length&&!pozL.length)pozNove([]);
  map.on('moveend zoomend',tiles);map.on('zoomend',()=>{if(H&&tool==='nah'&&hv>=0)hdraw()});map.on('click',e=>mir?mirNa(e.latlng.lng,e.latlng.lat):tool==='zap'?(zapCti(),zapNa(e.latlng.lng,e.latlng.lat)):tool==='meas'?(mp.push([e.latlng.lng,e.latlng.lat]),meas()):show('Místo v mapě',e.latlng.lng,e.latlng.lat));document.fonts?.ready.then(spread);
  const im=new Image;im.onload=()=>{const c=document.createElement('canvas');GW=c.width=im.width;GH=c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);G=x.getImageData(0,0,GW,GH).data};im.src='b/info.png?2';const iv=new Image;iv.onload=()=>{const c=document.createElement('canvas');c.width=iv.width;c.height=iv.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(iv,0,0);VY=x.getImageData(0,0,iv.width,iv.height).data};iv.src='b/vys.png';
 }

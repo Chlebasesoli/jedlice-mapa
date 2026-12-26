@@ -2,7 +2,7 @@
 // úlovky, kryty a naháňky v data.enc.json zašifrované. Klíč je v databázi (nastaveni/porostni-mapa), kam pravidla pustí jen členy.
 import { FIREBASE } from './config.js';
 import { connect } from './standalone.js';
-const DOC = 'nastaveni/porostni-mapa', KLICE = ['z', 'sn', 'u', 'kry', 'ak', 'hou', 'pas'];
+const DOC = 'nastaveni/porostni-mapa', KLICE = ['z', 'sn', 'u', 'kry', 'ak', 'hou', 'pas', 'zap'];
 const bajty = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 async function desifruj(klic) {
