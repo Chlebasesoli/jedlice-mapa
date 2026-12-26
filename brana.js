@@ -1,35 +1,43 @@
 // Vstup do porostní mapy: přihlášení účtem člena honitby. Repozitář je veřejný, proto jsou zařízení, slaniska,
-// úlovky, kryty a naháňky jen v databázi (nastaveni/porostni-mapa), kterou pravidla pustí jen členům.
+// úlovky, kryty a naháňky v data.enc.json zašifrované. Klíč je v databázi (nastaveni/porostni-mapa), kam pravidla pustí jen členy.
 import { FIREBASE } from './config.js';
 import { connect } from './standalone.js';
 const DOC = 'nastaveni/porostni-mapa', KLICE = ['z', 'sn', 'u', 'kry', 'ak'];
+const bajty = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function desifruj(klic) {
+  const e = await fetch('data.enc.json', { cache: 'no-cache' }).then(r => r.json());
+  const k = await crypto.subtle.importKey('raw', bajty(klic), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bajty(e.iv) }, k, bajty(e.d))));
+}
 
 export async function data() {
   const [pub, sa] = await Promise.all([fetch('data.json').then(r => r.json()), connect(FIREBASE)]);
-  const zapis = sa.role === 'admin' || sa.role === 'edit';
-  let s = await sa.db.doc(DOC).get();
-  if (zapis && (!s.exists || location.hash === '#nahrat')) { await nahraj(sa, s.exists); s = await sa.db.doc(DOC).get(); }
-  const tajne = s.exists ? JSON.parse(s.data().json) : {};
+  const cti = async () => { const s = await sa.db.doc(DOC).get(); return s.exists ? s.data() : {} };
+  let s = await cti();
+  if ((sa.role === 'admin' || sa.role === 'edit') && (!s.klic || location.hash === '#nahrat')) { await nahraj(sa); s = await cti(); }
+  let tajne = {};
+  if (s.klic) tajne = await desifruj(s.klic); else if (s.json) tajne = JSON.parse(s.json);
   for (const k of KLICE) pub[k] = Array.isArray(tajne[k]) ? tajne[k] : [];
   return pub;
 }
 
-function nahraj(sa, uz) {
+function nahraj(sa) {
   return new Promise(hotovo => {
     const el = document.createElement('div'); el.id = 'login';
-    el.innerHTML = `<div class="lbox"><div class="lic"></div><h1>Data porostní mapy</h1>
-      <p class="lsub">${uz ? 'Nový soubor nahradí současná data.' : 'V databázi ještě nejsou zařízení, úlovky ani naháňka.'} Vyberte soubor <b>jedlice-data.json</b>. Uvidí je jen schválení členové.</p>
+    el.innerHTML = `<div class="lbox"><div class="lic"></div><h1>Klíč k mapě</h1>
+      <p class="lsub">Vyberte soubor <b>jedlice-klic.json</b>. Stačí to jednou, ostatním členům se pak mapa odemkne sama.</p>
       <label class="btn">Vybrat soubor<input type="file" accept=".json,application/json"></label><p class="lerr" role="alert"></p>
-      <div class="lrow"><button class="lnk">Pokračovat bez nahrání</button></div></div>`;
+      <div class="lrow"><button class="lnk">Pokračovat bez klíče</button></div></div>`;
     document.body.appendChild(el);
     const konec = () => { el.remove(); if (location.hash === '#nahrat') history.replaceState(null, '', location.pathname); hotovo(); };
     el.querySelector('.lnk').onclick = konec;
     el.querySelector('input').onchange = async e => {
       const f = e.target.files[0], err = el.querySelector('.lerr'); if (!f) return; err.textContent = 'Nahrávám…';
       try {
-        const d = JSON.parse(await f.text()); if (!KLICE.every(k => Array.isArray(d[k]))) throw new Error('jiný soubor');
-        await sa.db.doc(DOC).set({ json: JSON.stringify(Object.fromEntries(KLICE.map(k => [k, d[k]]))), t: Date.now(), autor: sa.email }); konec();
-      } catch (x) { console.error(x); err.textContent = x.code === 'permission-denied' ? 'Databáze zápis nepovolila. Zkontrolujte pravidla ve Firebase.' : 'Tohle není soubor s daty mapy, nebo se nahrání nepovedlo. Zkuste to znovu.'; }
+        const klic = JSON.parse(await f.text()).klic; await desifruj(klic);
+        await sa.db.doc(DOC).set({ klic, t: Date.now(), autor: sa.email }); konec();
+      } catch (x) { console.error(x); err.textContent = x.code === 'permission-denied' ? 'Databáze zápis nepovolila. Zkontrolujte pravidla ve Firebase.' : 'Tohle není správný klíč, nebo se nahrání nepovedlo. Vyberte jedlice-klic.json a zkuste to znovu.'; }
       e.target.value = '';
     };
   });
