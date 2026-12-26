@@ -49,8 +49,15 @@ header h1{font-size:25px;flex:1}
 #v3 .vh button[aria-pressed=true]{background:#ffd27a;color:#1b2a21}#v3 .vh i{flex:1}
 #v3 .vf{background:var(--bg);padding:12px 16px calc(12px + env(safe-area-inset-bottom));max-height:46%;overflow:auto;box-shadow:0 -2px 14px #0003;z-index:2}
 #v3 .vt{font-size:24px}#v3 .vi p{margin:6px 0;color:var(--mut);font-size:15px}#v3 .vi b{font:700 24px/1.2 "Barlow Condensed",sans-serif}#v3 .vi .warnb{color:var(--ink);margin:8px 0}
-#v3 .vi{margin-top:10px}#v3 .vp{display:flex;gap:10px;align-items:center;margin-top:8px}#v3 .vp button{min-height:44px;border:0;border-radius:10px;padding:0 14px;font-weight:600;background:#1f3a2d;color:#fff;white-space:nowrap}#v3 .vp button[hidden]{display:none}#v3 .vp input{flex:1;min-width:40px;height:44px;margin:0;accent-color:var(--sc,#1f3a2d)}
+#v3 .vi{margin-top:10px}#v3 .vp{display:flex;gap:10px;align-items:center;margin-top:8px}#v3 .vp button{min-height:44px;border:0;border-radius:10px;padding:0 14px;font-weight:600;background:#1f3a2d;color:#fff;white-space:nowrap}#v3 .vp button[hidden]{display:none}#v3 .vp button[aria-pressed=true]{background:#ffd27a;color:#1b2a21}#v3 .vp input{flex:1;min-width:40px;height:44px;margin:0;accent-color:var(--sc,#1f3a2d)}
 #v3 .vm{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--bg);border-radius:12px;padding:12px 18px;font-weight:600;z-index:3;margin:0;width:max-content;max-width:86%}
+.gl{transform:translate(-50%,-50%);width:max-content;background:#fffffff2;color:#1b2a21;font:700 13px/1 Barlow,sans-serif;padding:3px 5px;border-radius:6px;box-shadow:0 1px 3px #0005;white-space:nowrap}
+.hb{transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#e85d0c;color:#fff;border:2px solid #fff;font:700 13px/20px Barlow,sans-serif;text-align:center;box-shadow:0 1px 3px #0006;box-sizing:border-box}.hb.kon{width:18px;height:18px;line-height:0;background:#fff;border:4px solid #e85d0c}.mini{transform:scale(.68)}
+.leaflet-marker-draggable .hb::after,.leaflet-marker-draggable .ns::after{content:'';position:absolute;inset:-8px}
+.pm{display:grid;grid-template-columns:1fr 48px 44px 48px;align-items:center;min-height:54px;border-bottom:1px solid var(--line);font-weight:600}.pm b{text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.pm button{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font-size:22px;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.chips button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font-weight:700;padding:4px 2px}.chips small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.sm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sm button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;font-weight:600}.sm button[aria-pressed=true]{background:#1f3a2d;color:#fff}.sm button:last-child{grid-column:span 4}#pt{width:100%;height:90px;margin-top:8px;font-size:13px}
+.gp{display:grid;gap:4px}.gp div{display:grid;grid-template-columns:62px 1fr 56px;gap:8px;align-items:center}.gp i{height:10px;border-radius:5px;background:#0001;overflow:hidden}.gp u{display:block;height:100%;background:var(--c)}.gp span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .nh #map .at,.nh #map .zn,.nh #map .od,.nh #map .voda{display:none}
 #map{position:absolute;inset:0;background:#efebe2;font:inherit}
 #leg{position:absolute;left:10px;top:10px;z-index:600;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.25;box-shadow:0 1px 6px #0004;max-width:min(230px,58vw)}
@@ -146,7 +153,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 <p class="n">Hranice je orientační. Její obrys měří 983 ha, úředně má honitba 933 ha. U Rakouska se řiďte hraničními kameny.</p>
 <p class="n">Růstové fáze jsou z výšky korun, ne z věku. Od roku 2022 porosty povyrostly a mohlo se těžit. Místa bez čísel v porostní mapě patří jiným vlastníkům než Lesům ČR.</p>
 </section>
-<section id="v3" hidden aria-label="3D pohled"><div class="vh"><button data-v="x">Zpět do mapy</button><i></i><button data-v="les" aria-pressed="true">Stromy</button><button data-v="ort" aria-pressed="false">Letecká</button></div><div class="vc"></div><p class="vm" hidden role="status"></p><div class="vf"><h2 class="vt"></h2><div class="seg vs"></div><div class="vp"><button data-v="hraj">Přehrát leč</button><input type="range" min="0" max="1000" value="0" aria-label="Postup honců lečí"><button data-v="oto" hidden>Otočit se</button></div><div class="vi"></div></div></section>
+<section id="v3" hidden aria-label="3D pohled"><div class="vh"><button data-v="x">Zpět do mapy</button><i></i><button data-v="les" aria-pressed="true">Stromy</button><button data-v="ort" aria-pressed="false">Letecká</button></div><div class="vc"></div><p class="vm" hidden role="status"></p><div class="vf"><h2 class="vt"></h2><div class="seg vs"></div><div class="vp"><button data-v="hraj">Přehrát leč</button><input type="range" min="0" max="1000" value="0" aria-label="Postup honců lečí"><button data-v="pos" aria-pressed="false">Posouvat</button><button data-v="oto" hidden>Otočit se</button></div><div class="vi"></div></div></section>
 </div>
 <nav id="bar" aria-label="Nástroje"><button id="bl" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 13l9 5 9-5"/></svg>Vrstvy</button><button data-t="find" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>Hledat</button><button data-t="wind" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"/></svg>Vítr</button><button data-t="meas" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 16 13-13 5 5L8 21zM8 11l2 2M11 8l3 3M14 5l2 2"/></svg>Měřit</button></nav>
 </div>
@@ -231,7 +238,7 @@ function setTool(t){tool=t;V3D.close();$('wrap').classList.toggle('wi',t==='wind
 let mp=[],mg,wg;
 // ---------- naháňka ----------
 let H=null,hv=-1,hs='',hg,MY={};
-const SM={0:'na sever',180:'na jih',225:'na jihozápad',270:'na západ'};
+const SM={0:'na sever',45:'na severovýchod',90:'na východ',135:'na jihovýchod',180:'na jih',225:'na jihozápad',270:'na západ',315:'na severozápad'};
 const myst=()=>(MY[H.id]||{});
 const dny=()=>{const [y,mo,d]=H.den.split('-').map(Number),n=new Date();return Math.round((new Date(y,mo-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const za=n=>n===0?'dnes':n===1?'zítra':`za ${n} ${n<5?'dny':'dní'}`;
@@ -241,16 +248,83 @@ const mid=l=>{const a=l.poly.length?l.poly:l.st.map(s=>[s.x,s.y]);return[a.reduc
 function tlak(l){const [x,y]=mid(l),a=(l.tlak+NA)*Math.PI/180,w=l.poly.length?70:0,n=[Math.cos(a),-Math.sin(a)],d=[Math.sin(a),Math.cos(a)],o=[];
  const base=l.lin?[.2,.5,.8].map(t=>[l.lin[0][0]+(l.lin[1][0]-l.lin[0][0])*t,l.lin[0][1]+(l.lin[1][1]-l.lin[0][1])*t]):[-1,0,1].map(k=>[x+n[0]*w*k-d[0]*70,y+n[1]*w*k-d[1]*70]);
  for(const b of base){const e=[b[0]+d[0]*130,b[1]+d[1]*130],q=s=>[e[0]-d[0]*32+n[0]*22*s,e[1]-d[1]*32+n[1]*22*s];o.push([b,e],[q(1),e,q(-1)])}return o}
+// sousední stanoviště po obvodu leče a jejich vzdálenost vzdušnou čarou [a, b, m]
+function gaps(l){let s=l.st;if(l.poly.length){const at=q=>{let b=[1e9,0],L=0;l.poly.forEach((a,i)=>{const c=l.poly[(i+1)%l.poly.length],dx=c[0]-a[0],dy=c[1]-a[1],n=Math.hypot(dx,dy)||1,t=Math.max(0,Math.min(1,((q.x-a[0])*dx+(q.y-a[1])*dy)/n/n)),d=Math.hypot(q.x-a[0]-t*dx,q.y-a[1]-t*dy);if(d<b[0])b=[d,L+t*n];L+=n});return b[1]};s=[...s].sort((a,b)=>at(a)-at(b));
+  const i=s.findIndex(q=>q.n===l.st[0].n);s=[...s.slice(i),...s.slice(0,i)];if(s[1].n!==l.st[1].n)s=[s[0],...s.slice(1).reverse()];s.push(s[0])}
+ return s.slice(1).map((b,i)=>[s[i],b,Math.round(Math.hypot(b.x-s[i].x,b.y-s[i].y))])}
+function sous(l,n){return gaps(l).filter(g=>g[0].n===n||g[1].n===n).map(g=>`${g[0].n===n?g[1].n:g[0].n} ${g[2]} m`).join(', ')}
+function rozes(l){const g=gaps(l),m=Math.max(...g.map(q=>q[2])),b=l.dr&&l.dr.length>1?l.dr.slice(1).flatMap((a,i)=>[0,a.length-1].map(k=>Math.round(Math.hypot(a[k][0]-l.dr[i][k][0],a[k][1]-l.dr[i][k][1])))):null;
+ return `<h3>Rozestupy</h3><div class="gp" style="--c:${l.c}">${g.map(q=>`<div><b>${esc(q[0].n)}–${esc(q[1].n)}</b><i><u style="width:${q[2]/m*100}%"></u></i><span>${q[2]} m</span></div>`).join('')}</div>${b?`<p class="n">Mezi honci ${Math.min(...b)===Math.max(...b)?b[0]:Math.min(...b)+'–'+Math.max(...b)} m (nástup a konec leče).</p>`:''}<p class="n">Vzdušnou čarou na mapě, bez převýšení.</p>`}
+// ---------- plánovač rozestavění ----------
+let ed=false,hl,hm=[];const OR={},SMERY=[[0,'S','na sever'],[45,'SV','na severovýchod'],[90,'V','na východ'],[135,'JV','na jihovýchod'],[180,'J','na jih'],[225,'JZ','na jihozápad'],[270,'Z','na západ'],[315,'SZ','na severozápad']];
+const klon=o=>JSON.parse(JSON.stringify(o)),snim=l=>({st:l.st,dr:l.dr,psi:l.psi}),stopa=l=>JSON.stringify(OR[l.n]);
+function drahy(l,n){const f=l.dr?(u,k)=>{const x=Math.max(0,Math.min(l.dr.length-1,u*l.dr.length-.5)),i=Math.min(l.dr.length-1,x|0),j=Math.min(l.dr.length-1,i+1),a=l.dr[i][k],b=l.dr[j][k];return[a[0]+(b[0]-a[0])*(x-i),a[1]+(b[1]-a[1])*(x-i)]}:(u,k)=>{const [a,b]=l.post[k];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]},m=l.dr?l.dr[0].length:l.post.length;return Array.from({length:n},(_,i)=>Array.from({length:m},(_,k)=>f((i+.5)/n,k).map(Math.round)))}
+function planStart(){let U={};try{U=JSON.parse(localStorage.jedlicePlan||'{}')[H.id]||{}}catch{}
+ for(const l of H.lece){l.dr=l.post?drahy(l,H.pocet?.honci||5):null;l.psi=H.pocet?.psi??3;OR[l.n]=klon(snim(l));const u=U[l.n];if(u&&u.z===stopa(l)&&Array.isArray(u.st)){l.st=u.st;l.dr=u.dr;l.psi=u.psi}}}
+const jiny=l=>JSON.stringify(snim(l))!==stopa(l);
+function uloz(){for(const l of H.lece)l.dr?.forEach(a=>a.forEach(p=>{p[0]=Math.round(p[0]);p[1]=Math.round(p[1])}));try{const A=JSON.parse(localStorage.jedlicePlan||'{}'),o={};for(const l of H.lece)if(jiny(l))o[l.n]={...snim(l),z:stopa(l)};A[H.id]=o;localStorage.jedlicePlan=JSON.stringify(A)}catch{}}
+// úsek, kde se střílí: obvod leče bez strany, kterou původní návrh nechává bez střelců
+function usek(l){const S=OR[l.n].st.filter(q=>q.s!=null);if(!l.poly.length)return hust(S.map(q=>[q.x,q.y]));
+ const R=[];l.poly.forEach((a,i)=>{const b=l.poly[(i+1)%l.poly.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let k=0;k<n;k++)R.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});
+ const N=R.length,K=S.map(q=>{let b=0,d=1e9;R.forEach((p,i)=>{const e=Math.hypot(p[0]-q.x,p[1]-q.y);if(e<d){d=e;b=i}});return{i:b,q}}).sort((a,b)=>a.i-b.i);
+ let g=-1,s=0;K.forEach((k,i)=>{const d=(K[(i+1)%K.length].i-k.i+N)%N;if(d>g){g=d;s=(i+1)%K.length}});const O=[...K.slice(s),...K.slice(0,s)],o=[];
+ for(let j=0;j<O.length-1;j++){const a=O[j],b=O[j+1],n=(b.i-a.i+N)%N||1,A=[a.q.x-R[a.i][0],a.q.y-R[a.i][1]],B=[b.q.x-R[b.i][0],b.q.y-R[b.i][1]];for(let k=0;k<n;k++){const p=R[(a.i+k)%N],t=k/n;o.push([p[0]+A[0]+(B[0]-A[0])*t,p[1]+A[1]+(B[1]-A[1])*t])}}
+ const z=O[O.length-1].q;o.push([z.x,z.y]);if(O[0].q.n!==S[0].n&&O[O.length-1].q.n===S[0].n)o.reverse();return hust(o)}
+const hust=A=>{const o=[A[0]];for(let i=1;i<A.length;i++){const a=A[i-1],b=A[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o};
+function krok(W,d){const o=[W[0]];let l=W[0];for(const p of W)if(Math.hypot(p[0]-l[0],p[1]-l[1])>=d)o.push(l=p);const e=W[W.length-1];return{o,f:o.length-1+Math.min(.999,Math.hypot(e[0]-l[0],e[1]-l[1])/d)}}
+const kolik=(l,d)=>Math.max(2,Math.round(krok(usek(l),d).f)+1);
+function rozestav(l,n){const W=usek(l);let lo=5,hi=2000;for(let i=0;i<40;i++){const m=(lo+hi)/2;krok(W,m).f>=n-1-.01?lo=m:hi=m}const o=krok(W,lo).o.slice(0,n);while(o.length<n)o.push(W[W.length-1]);o[n-1]=W[W.length-1];
+ const S=OR[l.n].st.filter(q=>q.s!=null),pf=S[0].n[0],near=(p,A)=>A.reduce((b,q)=>{const d=Math.hypot(q.x-p[0],q.y-p[1]);return d<b[0]?[d,q]:b},[1e9,null])[1],plain=S.filter(q=>!/Kazatelna/.test(q.m)),used=new Set;
+ for(const q of S)if(/Kazatelna/.test(q.m)){let b=0,d=1e9;o.forEach((p,i)=>{const e=Math.hypot(p[0]-q.x,p[1]-q.y);if(e<d&&!used.has(i)){d=e;b=i}});if(d<=lo*.5){o[b]=[q.x,q.y];o[b].k=q;used.add(b)}}
+ l.st=[...o.map((p,i)=>{const q=p.k||near(p,S);return{n:pf+(i+1),m:p.k?q.m:(near(p,plain.length?plain:S)).m,x:Math.round(p[0]),y:Math.round(p[1]),s:q.s,o:q.o}}),...l.st.filter(q=>q.s==null)];
+ const m=myst();if(m[hv]){const o={...m};delete o[hv];MY[H.id]=o;try{localStorage.jedliceStan=JSON.stringify(MY)}catch{}}}
+const uvnitr=(x,y,p)=>{let o=false;for(let a=0,b=p.length-1;a<p.length;b=a++){const [X,Y]=p[a],[U,T]=p[b];if((Y>y)!==(T>y)&&x<(U-X)*(y-Y)/(T-Y)+X)o=!o}return o};
+function kontrola(l){const o=[],S=l.st.filter(q=>q.s!=null),near={};for(const [a,b,m] of gaps(l)){(near[a.n]??=[]).push([b,m]);(near[b.n]??=[]).push([a,m])}
+ for(const s of S){const g=s.s+NA;for(const [q] of near[s.n]||[]){const b=Math.atan2(q.x-s.x,q.y-s.y)*180/Math.PI,d=Math.abs(((g-b)%360+540)%360-180);if(d<30)o.push(`${s.n} míří na ${q.n}: jen ${Math.round(d)}° vedle něj.`)}
+  if(l.poly.length){const r=g*Math.PI/180;if([40,70].every(k=>uvnitr(s.x+Math.sin(r)*k,s.y+Math.cos(r)*k,l.poly)))o.push(`${s.n} míří do leče.`)}}
+ for(const s of l.st)if(!uvnitr(s.x,s.y,D.hon))o.push(`${s.n} stojí mimo honitbu.`);
+ const p=1+Math.ceil(Math.max(0,S.length-3)/10);if(l.psi<p)o.push(`Pro ${S.length} střelců je potřeba nejméně ${mn(p,'pes','psi','psů')} se zkouškou.`);return o}
+const mn=(n,a,b,c)=>`${n} ${n===1?a:n>1&&n<5?b:c}`,strelci=n=>mn(n,'střelec','střelci','střelců');
+const strel=l=>l.st.filter(q=>q.s!=null).length,mezS=l=>gaps(l).filter(g=>g[0].s!=null&&g[1].s!=null).map(g=>g[2]);
+function hlines(l){hl?.remove();hl=L.layerGroup().addTo(hg);const c=mid(l),z=Math.pow(2,map.getZoom());
+ if(l.dr)for(const a of l.dr){L.polyline(P(a),{color:'#fff',weight:5,opacity:.7,interactive:false}).addTo(hl);L.polyline(P(a),{color:'#d2520a',weight:2.5,dashArray:'7 5',interactive:false}).addTo(hl);const e=a[a.length-1],f=a[a.length-2],n=Math.hypot(e[0]-f[0],e[1]-f[1])||1,u=[(e[0]-f[0])/n/z,(e[1]-f[1])/n/z],q=k=>[e[0]-u[0]*9-u[1]*6*k,e[1]-u[1]*9+u[0]*6*k];L.polyline(P([q(1),e,q(-1)]),{color:'#d2520a',weight:3,interactive:false}).addTo(hl)}
+ for(const [a,b,m] of gaps(l)){L.polyline(P([[a.x,a.y],[b.x,b.y]]),{color:'#1b2a21',weight:2,dashArray:'5 5',interactive:false}).addTo(hl);if(m*z<34)continue;const x=(a.x+b.x)/2,y=(a.y+b.y)/2;let u=[-(b.y-a.y)/m,(b.x-a.x)/m];if(u[0]*(c[0]-x)+u[1]*(c[1]-y)<0)u=[-u[0],-u[1]];const k=m*z<110?25:0;div(`<div class="gl" style="margin:${(-u[1]*k*.8).toFixed(0)}px 0 0 ${(u[0]*k*1.15).toFixed(0)}px">${m} m</div>`,x,y).addTo(hl)}}
+function lide(l){const drag=(m,f)=>{m.on('drag',()=>{const p=m.getLatLng();f(p.lng,p.lat);hlines(l);souhrn(l)}).on('dragend',()=>{uloz();nah(1)})};
+ l.dr?.forEach((a,i)=>{for(const t of ed?[0,1]:[0]){const p=()=>t?a[a.length-1]:a[0];const m=div(t?'<div class="hb kon"></div>':`<div class="hb">${i+1}</div>`,...p(),ed);if(ed)m.options.draggable=true;m.addTo(hg);if(ed)drag(m,(x,y)=>V3D.shift(l,i,t,x-p()[0],y-p()[1]))}});
+ const near=mezS(l),tiny=near.length&&Math.min(...near)*Math.pow(2,map.getZoom())<27;
+ for(const s of l.st){const m=div(`<div class="${tiny&&hs!==s.n?'mini':''}">${smark(s,l,hv)}</div>`,s.x,s.y,1);if(ed)m.options.draggable=true;m.setZIndexOffset(hs===s.n?900:500).on('click',()=>{hs=s.n;nah(1)}).addTo(hg);if(ed)drag(m,(x,y)=>{s.x=Math.round(x);s.y=Math.round(y)})}}
+function souhrn(l){const e=$('sou');if(!e)return;const g=mezS(l),k=kontrola(l),q=g.reduce((a,b)=>a+b,0)/g.length;e.innerHTML=`<p class="big" style="margin:0 0 6px;font-size:26px">${strelci(strel(l))} po ${Math.min(...g)===Math.max(...g)?g[0]:Math.min(...g)+'–'+Math.max(...g)} m</p>${k.length?`<div class="warnb"><b>Zkontrolujte</b><ul style="margin:4px 0;padding-left:20px">${k.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="n" style="margin:4px 0 8px">Nikdo nemíří do leče ani k sousedovi (30°). Terén a dostřel mapa neposoudí.</p>'}`;const r=$('rzp');if(r&&document.activeElement!==r)r.value=Math.round(q/5)*5;if(r)$('rzl').textContent=`Střelci po ${r.dataset.d||Math.round(q)} m`}
+const pm=(k,n,v)=>`<div class="pm"><span>${n}</span><button data-pm="${k}-" aria-label="${n}: ubrat">−</button><b>${v}</b><button data-pm="${k}+" aria-label="${n}: přidat">+</button></div>`;
+function karta(l,seg){return `<h2>Rozestavění: ${esc(l.n)}</h2>${seg}<div id="sou"></div>
+ <div class="chips">${[50,75,100,150].map(d=>`<button data-roz="${d}">po ${d} m<small>${strelci(kolik(l,d))}</small></button>`).join('')}</div>
+ <label id="rzl" for="rzp" style="font-weight:600;display:block;margin-top:8px">Střelci</label><input id="rzp" type="range" min="30" max="200" step="5" style="width:100%;height:44px;margin:0;accent-color:${l.c}">
+ ${pm('s','Střelci',strel(l))}${l.dr?pm('h','Honci',l.dr.length)+pm('p','Psi',l.psi):''}
+ <p class="n">Střelce i honce posunete tažením po mapě. U honců kolečko s číslem mění nástup, prázdné kolečko konec cesty.</p>
+ <div class="act"><button id="pj">Přidat jedno stanoviště</button><button id="h3d">Zobrazit ve 3D</button>${jiny(l)?'<button id="pz">Vrátit původní návrh</button>':''}</div>
+ ${jiny(l)?'<p class="n">Změny vidíte jen vy v tomhle zařízení. Aby je dostali všichni, zkopírujte je a pošlete Claudovi do chatu.</p><button class="cta" id="pk">Zkopírovat změny</button><textarea id="pt" readonly hidden aria-label="Změny ke zkopírování"></textarea>':''}
+ <button class="cta off" id="ph">Hotovo</button>${rozes(l)}`}
+function upravStan(l,s){return `<h3>Upravit stanoviště</h3><p class="n" style="margin:0 0 6px">Směr střelby</p><div class="sm">${SMERY.map(q=>`<button data-sm="${q[0]}" aria-pressed="${s.s===q[0]}">${q[1]}</button>`).join('')}<button data-sm="z" aria-pressed="${s.s==null}">Nestřílí</button></div><div id="sou"></div><div class="act"><button id="ps">Smazat stanoviště</button></div>`}
+function planKlik(e,l){const b=e.target.closest('button');if(!b)return false;const d=b.dataset,hot=()=>{uloz();nah(1);return true};
+ if(b.id==='pe'){ed=true;hs='';nah();return true}
+ if(b.id==='ph'){ed=false;nah();return true}
+ if(d.roz){rozestav(l,kolik(l,+d.roz));return hot()}
+ if(d.pm){const k=d.pm[1]==='+'?1:-1;if(d.pm[0]==='s'){rozestav(l,Math.max(2,Math.min(60,strel(l)+k)))}else if(d.pm[0]==='h')l.dr=drahy(l,Math.max(1,Math.min(20,l.dr.length+k)));else l.psi=Math.max(0,Math.min(10,l.psi+k));return hot()}
+ if(b.id==='pz'){Object.assign(l,klon(OR[l.n]));return hot()}
+ if(b.id==='pj'){const g=gaps(l).filter(q=>q[0].s!=null&&q[1].s!=null).sort((a,b)=>b[2]-a[2])[0],pf=l.st[0].n[0],n=pf+(Math.max(0,...l.st.filter(q=>q.s!=null).map(q=>+q.n.slice(1)||0))+1);l.st.splice(l.st.indexOf(g[0])+1,0,{n,m:'Nové stanoviště',x:Math.round((g[0].x+g[1].x)/2),y:Math.round((g[0].y+g[1].y)/2),s:g[0].s,o:g[0].o});return hot()}
+ if(b.id==='pk'){const t='Změny rozestavění pro naháňku '+H.id+'\n'+JSON.stringify(H.lece.filter(jiny).map(q=>({lec:q.n,...snim(q)}))),a=$('pt');a.hidden=false;a.value=t;a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}const hotovo=()=>{b.textContent='Zkopírováno, vložte do chatu'};if(ok)hotovo();else navigator.clipboard?.writeText(t).then(hotovo).catch(()=>{b.textContent='Označte text níže a zkopírujte ho'});return true}
+ if(d.sm){const s=l.st.find(q=>q.n===hs);s.s=d.sm==='z'?null:+d.sm;return hot()}
+ if(b.id==='ps'){if(l.st.length>3){l.st=l.st.filter(q=>q.n!==hs);hs=''}return hot()}
+ return false}
 function hdraw(){hg?.remove();hg=L.layerGroup();if(!lay.nah.on&&tool!=='nah')return;hg.addTo(map);const det=tool==='nah';
  H.lece.forEach((l,i)=>{const on=hv===i;if(l.zal&&!(det&&on))return;const dim=det&&hv>=0&&!on;if(det&&hv>=0&&l.zal!==H.lece[hv].zal&&!on&&H.lece[hv].zal)return;
   if(l.poly.length){L.polygon(P(l.poly),{color:'#fff',weight:dim?4:8,opacity:.85,fill:false,interactive:false}).addTo(hg);L.polygon(P(l.poly),{color:l.c,weight:dim?2:4,opacity:dim?.6:1,fillColor:l.c,fillOpacity:dim?.08:.2}).on('click',ST(()=>hopen(i))).addTo(hg)}
   if(l.lin)L.polyline(P(l.lin),{color:l.c,weight:5,dashArray:'2 9',interactive:false}).addTo(hg);
-  if(on&&det)for(const a of tlak(l)){L.polyline(P(a),{color:'#fff',weight:8,interactive:false}).addTo(hg);L.polyline(P(a),{color:'#1b2a21',weight:4,interactive:false}).addTo(hg)}
+  if(on&&det&&!l.dr)for(const a of tlak(l)){L.polyline(P(a),{color:'#fff',weight:8,interactive:false}).addTo(hg);L.polyline(P(a),{color:'#1b2a21',weight:4,interactive:false}).addTo(hg)}
   if(!on||!det){const x=mid(l)[0],y=Math.max(...l.poly.map(p=>p[1]));div(`<div class="lc" style="--c:${l.c}">${i+1}. ${esc(l.n)}</div>`,x,y,1).on('click',()=>hopen(i)).addTo(hg)}
-  if(on&&det)for(const s of l.st)div(smark(s,l,i),s.x,s.y,1).setZIndexOffset(hs===s.n?900:500).on('click',()=>{hs=s.n;nah(1)}).addTo(hg);
+  if(on&&det){hlines(l);lide(l)}
   else if(!l.zal){const s=l.st.find(s=>s.n===myst()[i]);if(s&&!dim)div(smark(s,l,i),s.x,s.y,1).on('click',()=>{hopen(i,s.n)}).addTo(hg)}});
  div(`<div class="ns">${ico('sraz')}</div>`,H.sraz.x,H.sraz.y,1).on('click',()=>hopen(-1)).addTo(hg)}
-function hopen(i,s){if(tool==='meas')return;hv=i;hs=s||'';if(tool==='nah')nah();else setTool('nah')}
+function hopen(i,s){if(tool==='meas')return;if(i!==hv&&i<0)ed=false;hv=i;hs=s||'';if(tool==='nah')nah();else setTool('nah')}
 function hfit(a){const Z=map.getSize(),m=innerWidth<900;map.fitBounds(P(a),{paddingTopLeft:[34,m?44:40],paddingBottomRight:m?[34,Z.y*.5+34]:[440,40],maxZoom:.5,animate:false})}
 function nah(keep){const l=H.lece[hv],B=$('nb'),seg=`<div class="seg"><button data-l="-1" aria-pressed="${hv<0}" style="--sc:#b93c0a">Přehled</button>${H.lece.map((q,i)=>`<button data-l="${i}" aria-pressed="${hv===i}" style="--sc:${q.c}">${q.zal?'Záloha':`${i+1}. ${esc(q.n)}`}</button>`).join('')}</div>`;
  const s=l&&l.st.find(q=>q.n===hs);let t;
@@ -261,12 +335,13 @@ function nah(keep){const l=H.lece[hv],B=$('nb'),seg=`<div class="seg"><button da
   <div class="two"><div><h3>Smí se</h3><ul>${H.smi.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div><div><h3>Nesmí se</h3><ul>${H.nesmi.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div></div><p class="n">Laň až po jejím kolouchovi. Kdo si není jistý, nestřílí.</p>
   <h3>Signály</h3><p style="margin:4px 0">${esc(H.sig)}</p><h3>Bezpečnost</h3><ol class="bz">${H.bezp.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>`}
  else if(s){const me=myst()[hv]===s.n,[lo,la]=ll(s.x,s.y);
-  t=`<h2>${esc(s.n)}: ${esc(s.m)}</h2><p class="n">${hv+1}. leč ${esc(l.n)}, ${esc(l.cas)}</p><p class="big">${s.s==null?'Nestřílí se':'Střelba '+SM[s.s]}</p>${s.o?`<p class="warnb">${esc(s.o)}</p>`:''}<p class="n">Střílí se jen ven z leče a jen když je za kusem zem.</p>
+  t=`<h2>${esc(s.n)}: ${esc(s.m)}</h2><p class="n">${hv+1}. leč ${esc(l.n)}, ${esc(l.cas)}</p><p class="big">${s.s==null?'Nestřílí se':'Střelba '+SM[s.s]}</p>${s.o?`<p class="warnb">${esc(s.o)}</p>`:''}${ed?upravStan(l,s):''}<dl><dt>Sousedé</dt><dd>${sous(l,s.n)}</dd></dl><p class="n">Střílí se jen ven z leče a jen když je za kusem zem.</p>
   ${l.zal?'':`<button class="cta ${me?'off':''}" id="hm">${me?'Zrušit moje stanoviště':'Tohle je moje stanoviště'}</button>`}<div class="act"><button id="h3d">Pohled ze stanoviště ve 3D</button><button id="hb">Zpět na leč</button><a href="https://mapy.com/fnc/v1/showmap?center=${lo.toFixed(6)},${la.toFixed(6)}&zoom=17&marker=true" target="_blank" rel="noopener">Otevřít v Mapy.com</a></div>`}
- else t=`<h2>${l.zal?'Záloha':hv+1+'. leč'}: ${esc(l.n)}</h2>${seg}<dl style="margin-top:0"><dt>Čas</dt><dd>${esc(l.cas)}</dd>${l.ha?`<dt>Rozloha</dt><dd>asi ${l.ha} ha</dd>`:''}<dt>Honci</dt><dd>${esc(l.honci)}</dd></dl><p class="warnb">${esc(l.poz)}</p><button class="cta" id="h3d" style="background:${l.c}">Pohled na leč ve 3D</button><h3>Stanoviště</h3>${l.zal?'':'<p class="n">Po losování klepněte na svoje číslo, mapa si ho zapamatuje v tomhle telefonu.</p>'}
+ else if(ed)t=karta(l,seg);
+ else t=`<h2>${l.zal?'Záloha':hv+1+'. leč'}: ${esc(l.n)}</h2>${seg}<dl style="margin-top:0"><dt>Čas</dt><dd>${esc(l.cas)}</dd>${l.ha?`<dt>Rozloha</dt><dd>asi ${l.ha} ha</dd>`:''}<dt>Honci</dt><dd>${esc(l.honci)}</dd></dl><p class="warnb">${esc(l.poz)}</p><button class="cta" id="h3d" style="background:${l.c}">Pohled na leč ve 3D</button><button class="cta off" id="pe">Upravit rozestavění</button>${jiny(l)?'<p class="n">Tohle je váš upravený návrh, ostatní ho zatím nevidí.</p>':''}${rozes(l)}<h3>Stanoviště</h3>${l.zal?'':'<p class="n">Po losování klepněte na svoje číslo, mapa si ho zapamatuje v tomhle telefonu.</p>'}
   ${l.st.map(q=>`<button class="sl" data-s="${esc(q.n)}"><b class="sn ${q.s==null?'z':''}" style="--c:${l.c}">${esc(q.n)}</b><span>${esc(q.m)}<small>${q.s==null?'beze zbraně':'střelba '+SM[q.s]}</small></span>${myst()[hv]===q.n?'<span class="mine" style="flex:none">moje</span>':''}</button>`).join('')}`;
- B.innerHTML=t;$('p-nah').scrollTop=0;{const g=B.querySelector('.seg'),b=g?.querySelector('[aria-pressed=true]');if(b)g.scrollLeft=b.offsetLeft-g.offsetLeft-60}hdraw();strip();
- B.onclick=e=>{const a=e.target.closest('[data-l]'),b=e.target.closest('[data-s]');if(a){hopen(+a.dataset.l)}else if(b){hs=b.dataset.s;nah(1)}else if(e.target.id==='h3d'){if(G)V3D.open({D,H,info,tlak,NA,SM,esc,moje:i=>myst()[i]},hv,hs)}else if(e.target.id==='hb'){hs='';nah()}else if(e.target.id==='hm'){const o={...myst()};if(o[hv]===hs)delete o[hv];else o[hv]=hs;MY[H.id]=o;try{localStorage.jedliceStan=JSON.stringify(MY)}catch{}nah(1)}};
+ B.innerHTML=t;if(l&&ed){souhrn(l);const R=$('rzp');if(R){R.oninput=()=>{R.dataset.d=R.value;rozestav(l,kolik(l,+R.value));hdraw();souhrn(l)};R.onchange=()=>{uloz();nah(1)}}}$('p-nah').scrollTop=0;{const g=B.querySelector('.seg'),b=g?.querySelector('[aria-pressed=true]');if(b)g.scrollLeft=b.offsetLeft-g.offsetLeft-60}hdraw();strip();
+ B.onclick=e=>{if(l&&planKlik(e,l))return;const a=e.target.closest('[data-l]'),b=e.target.closest('[data-s]');if(a){hopen(+a.dataset.l)}else if(b){hs=b.dataset.s;nah(1)}else if(e.target.id==='h3d'){if(G)V3D.open({D,H,info,tlak,NA,SM,esc,gaps,sous,uloz:()=>{uloz();nah(1)},moje:i=>myst()[i]},hv,hs)}else if(e.target.id==='hb'){hs='';nah()}else if(e.target.id==='hm'){const o={...myst()};if(o[hv]===hs)delete o[hv];else o[hv]=hs;MY[H.id]=o;try{localStorage.jedliceStan=JSON.stringify(MY)}catch{}nah(1)}};
  if(s){const p=map.latLngToContainerPoint([s.y,s.x]),Z=map.getSize(),mob=innerWidth<900;if(p.x<40||p.x>Z.x-(mob?40:430)||p.y<50||p.y>Z.y*(mob?.46:.95))map.panBy([p.x-(mob?Z.x/2:(Z.x-410)/2),p.y-Z.y*(mob?.25:.5)],{animate:false})}
  else if(!keep)hfit(l?[...l.poly,...(l.lin||[]),...l.st.map(q=>[q.x,q.y])]:[...H.lece.filter(q=>!q.zal).flatMap(q=>q.poly),[H.sraz.x,H.sraz.y]])}
 function goto(x,y,f){setTool('');map.setView([y,x],Math.max(map.getZoom(),-.25),{animate:false});f()}
@@ -306,7 +381,7 @@ const lay={
 function start(){
  D.z=D.z.filter(q=>q.t!=='sraz');H=D.ak.filter(q=>q.den>=(n=>`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`)(new Date())).sort((a,b)=>a.den<b.den?-1:1)[0]||null;
  try{MY=JSON.parse(localStorage.jedliceStan||'{}')}catch{}
- if(H){strip();map.invalidateSize({animate:false})}
+ if(H){planStart();strip();map.invalidateSize({animate:false})}
  const ho=P([...D.hon,D.hon[0]]);
  for(const t in T){const a=D.z.filter(q=>q.t===t);if(a.length)lay['z_'+t]={n:T[t][0]+(a.length>1?` (${a.length})`:''),ic:ico(t),on:t!=='osm'&&t!=='zeb',f:g=>{for(const q of a)div(`<div class="at${/sla|krm|kal|fot/.test(t)?' lo':''}">${ico(t)}</div><span class="lb zn">${esc(q.n)}</span>`,q.x,q.y,1).on('click',()=>show(q.n,q.x,q.y,t==='sraz'||t==='bar'?[]:[['Zařízení',T[t][0]]],q.d)).addTo(g)}}}
  for(const s in UC){const a=D.u.filter(q=>q.s===s),dt=`<div class="dot" style="--c:${UC[s][0]}"></div>`;lay['u_'+s]={n:`Úlovky: ${UC[s][1]} (${a.length})`,ic:dt,f:g=>{for(const q of a)div(`<div class="at">${dt}</div>`,q.x,q.y,1).on('click',()=>show(q.n,q.x,q.y,[['Uloveno',q.d.split('-').reverse().map(Number).join('. ')+' v '+q.h],...(q.p&&q.p!=='none'?[['Kus',q.p]]:[])])).addTo(g)}}}
@@ -332,7 +407,7 @@ function start(){
  if(innerWidth<700)$('leg').open=false;
  
  setBase('por');K.forEach(app);
- map.on('moveend zoomend',tiles);map.on('click',e=>tool==='meas'?(mp.push([e.latlng.lng,e.latlng.lat]),meas()):show('Místo v mapě',e.latlng.lng,e.latlng.lat));document.fonts?.ready.then(spread);
+ map.on('moveend zoomend',tiles);map.on('zoomend',()=>{if(H&&tool==='nah'&&hv>=0)hdraw()});map.on('click',e=>tool==='meas'?(mp.push([e.latlng.lng,e.latlng.lat]),meas()):show('Místo v mapě',e.latlng.lng,e.latlng.lat));document.fonts?.ready.then(spread);
  const im=new Image;im.onload=()=>{const c=document.createElement('canvas');GW=c.width=im.width;GH=c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);G=x.getImageData(0,0,GW,GH).data};im.src='b/info.png';
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

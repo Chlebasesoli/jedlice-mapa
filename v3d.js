@@ -74,7 +74,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
     const forest = new THREE.Group(); scene.add(forest); {
       let seed = 7 + i; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const road = new Set(), mark = (a, w) => { for (let n = 1; n < a.length; n++) { const [ax, ay] = a[n - 1], [ux, uy] = a[n], L = Math.hypot(ux - ax, uy - ay), m = Math.ceil(L / 2) || 1; for (let j = 0; j <= m; j++) { const X = ax + (ux - ax) * j / m, Y = ay + (uy - ay) * j / m; for (let p = -w; p <= w; p++) for (let q = -w; q <= w; q++) road.add(Math.round(X / 3) + p + '_' + (Math.round(Y / 3) + q)) } } };
-      C.D.udr.forEach(a => mark(a, 1)); C.D.neu.forEach(a => mark(a, 0)); if (l.post) for (let u = 0; u < NH; u++) { const a = []; for (let t = 0; t <= 1.001; t += .05) a.push(way(l, (u + .5) / NH, t)); mark(a, 1) }
+      C.D.udr.forEach(a => mark(a, 1)); C.D.neu.forEach(a => mark(a, 0)); if (l.dr) for (let u = 0; u < l.dr.length; u++) { const a = []; for (let t = 0; t <= 1.001; t += .05) a.push(way(l, (u + .5) / l.dr.length, t)); mark(a, 1) }
       const HT = [0, [1.2, 2.8], [3.5, 5.5], [8, 14], [16, 21], [22, 28]], SP = [0, 9, 6, 6.5, 8.5, 10], con = [], dec = [];
       for (let f = 1; f < 6; f++) { const s = SP[f]; for (let y = y0; y < y1; y += s) for (let x = x0; x < x1; x += s) {
         const X = x + (rnd() - .5) * s * .9, Y = y + (rnd() - .5) * s * .9, q = C.info(X, Y); if (!q || q.f !== f || q.z === 1 && rnd() < .5 || q.z === 4) continue;
@@ -100,12 +100,13 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
     for (const s of l.st) {
       const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'); c.beginPath(); c.arc(64, 64, 56, 0, 7); c.fillStyle = s.s == null ? '#fff' : l.c; c.fill(); c.lineWidth = s.s == null ? 14 : 8; c.strokeStyle = s.s == null ? l.c : '#fff'; c.stroke(); c.fillStyle = s.s == null ? '#1b2a21' : '#fff'; c.font = '700 54px Barlow,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.n, 64, 68);
       const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), sizeAttenuation: false, depthTest: false, transparent: true })); m.position.copy(V(s.x, s.y, 38)); m.renderOrder = 9; m.userData = s.n; m.center.set(.5, 0); top.add(m); tags[s.n] = m;
-if (s.s != null) arrow(s.x + 14 * Math.sin((s.s + C.NA) * Math.PI / 180), s.y + 14 * Math.cos((s.s + C.NA) * Math.PI / 180), s.s, 62, 8, 10, l.c, over);
     }
     // lidé a psi: v dálce zvětšení, aby byli vidět
     const crew = [];
     for (const s of l.st) { const f = person(s.s == null ? 'zast' : 'strel', l.c), dir = ((s.s == null ? l.tlak + 180 : s.s) + C.NA) * Math.PI / 180, hi = /Kazatelna/.test(s.m) ? seat(f) : null; const m = hi || f; m.rotation.y = -dir; m.position.copy(V(s.x, s.y)); people.add(m); crew.push({ m, f, hi, n: s.n, k: 1 }) }
-    const beat = []; if (l.post) { for (let u = 0; u < NH; u++) { const m = person('honec', l.c); people.add(m); const c = { m, f: m, u: (u + .5) / NH, k: 1, ph: u * 1.7 }; beat.push(c); crew.push(c) } for (let u = 0; u < ND; u++) { const m = dog(); people.add(m); const c = { m, f: m, u: ND < 2 ? .5 : .2 + .6 * u / (ND - 1), k: 1.35, ph: u * 2.1, pes: 1 }; beat.push(c); crew.push(c) } }
+    const NH = l.dr ? l.dr.length : 0, ND = l.dr ? l.psi : 0, beat = [];
+    for (let u = 0; u < NH; u++) { const m = person('honec', l.c); people.add(m); const c = { m, f: m, i: u, u: (u + .5) / NH, k: 1, ph: u * 1.7 }; beat.push(c); crew.push(c) }
+    for (let u = 0; u < ND; u++) { const m = dog(); people.add(m); const c = { m, f: m, u: ND < 2 ? .5 : .2 + .6 * u / (ND - 1), k: 1.35, ph: u * 2.1, pes: 1 }; beat.push(c); crew.push(c) }
     const ghost = new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: .72, depthTest: false, depthWrite: false });
     const line = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide, depthTest: true }), off = { value: .05 };
     line.onBeforeCompile = q => { q.uniforms.off = off; q.vertexShader = 'uniform float off;\n' + q.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 nn = projectionMatrix * vec4(normalMatrix * normal, 0.); gl_Position.xy += normalize(nn.xy + 1e-5) * off * gl_Position.w;') };
@@ -120,10 +121,24 @@ if (s.s != null) arrow(s.x + 14 * Math.sin((s.s + C.NA) * Math.PI / 180), s.y + 
         const g = c.n && tags[c.n]; if (g) { v.copy(c.m.position); v.y += (c.hi ? c.hi.userData.up.position.y + 2.7 : 2.05) * s; g.position.copy(v) } }
       const g = tags['@honci']; if (g) { const c = beat[NH >> 1]; g.position.copy(c.m.position); g.position.y += 2.1 * c.s }
     };
+    const dist = [], kraj = new THREE.Group(); over.add(kraj);
+    const zahod = o => { o.parent?.remove(o); o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose() };
+    const okraj = () => { [...kraj.children].forEach(zahod); dist.splice(0).forEach(zahod);
+    for (const s of l.st) if (s.s != null) arrow(s.x + 14 * Math.sin((s.s + C.NA) * Math.PI / 180), s.y + 14 * Math.cos((s.s + C.NA) * Math.PI / 180), s.s, 62, 8, 10, l.c, kraj);
+    for (const [a, b, m] of C.gaps(l)) {
+      const P = []; for (let t = 0; t <= 20; t++) P.push(V(a.x + (b.x - a.x) * t / 20, a.y + (b.y - a.y) * t / 20, 6)); const L = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P), new THREE.LineBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true })); L.renderOrder = 6; kraj.add(L);
+      const cv = document.createElement('canvas'); cv.width = 200; cv.height = 72; const c = cv.getContext('2d'); c.fillStyle = '#fffffff0'; c.fillRect(14, 8, 172, 56); c.fillStyle = '#1b2a21'; c.font = '700 46px Barlow,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m + ' m', 100, 38);
+      const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), sizeAttenuation: false, depthTest: false, transparent: true })); p.position.copy(P[10]); p.renderOrder = -1; top.add(p); dist.push(p) } }; okraj();
     let q = 0; const draw = () => { q = 0; if (!S || S.my !== my) return; pose(); renderer.clear(); renderer.render(scene, cam); if (S.at) { people.overrideMaterial = ghost; renderer.render(people, cam) } else { renderer.clearDepth(); off.value = .0042; people.overrideMaterial = line; rings(0); renderer.render(people, cam); rings(1); renderer.clearDepth() } people.overrideMaterial = null; renderer.render(people, cam); renderer.render(top, cam) }, ask = () => { if (!q) q = requestAnimationFrame(draw) };
-    const size = () => { const r = $('.vc').getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); const f = .05 * (cam.fov / 50) * Math.min(1, 700 / r.height); for (const n in tags) tags[n].scale.set(n[0] === '@' ? f * 3 : f, n[0] === '@' ? f * .84 : f, 1); ask() };
+    const size = () => { const r = $('.vc').getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); const f = (l.st.length > 12 ? .036 : .05) * (cam.fov / 50) * Math.min(1, 700 / r.height); for (const n in tags) tags[n].scale.set(n[0] === '@' ? f * 3 : f, n[0] === '@' ? f * .84 : f, 1); for (const p of dist) p.scale.set(f * 1.45, f * .52, 1); ask() };
     const ro = new ResizeObserver(size); ro.observe($('.vc')); ctl.addEventListener('change', ask);
-    Object.assign(S, { t: .05, uN, play: 0, people, top, beat, crew, my, C, i, l, renderer, scene, cam, ctl, V, h, base, cx, cy, W, Hh, tags, forest, over, near, arrow, mat, tex, ask, size, ro, ground: 'por', at: '' });
+    Object.assign(S, { dist, okraj, t: .05, uN, play: 0, people, top, beat, crew, my, C, i, l, renderer, scene, cam, ctl, V, h, base, cx, cy, W, Hh, tags, forest, over, near, arrow, mat, tex, ask, size, ro, ground: 'por', at: '' });
+    // posouvání lidí prstem
+    const bod = e => { const r = renderer.domElement.getBoundingClientRect(), d = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position).normalize(), p = new THREE.Vector3(), f = t => { p.copy(cam.position).addScaledVector(d, t); return p.y - (h(p.x + cx, cy - p.z) - base) }; let a = 0; for (let t = 5; t < 4000; t += 5) { if (f(t) < 0) { let b = t; for (let n = 0; n < 12; n++) { const m = (a + b) / 2; f(m) < 0 ? b = m : a = m } f(b); return [p.x + cx, cy - p.z] } a = t } return null };
+    let vez = null; const plat = renderer.domElement;
+    plat.addEventListener('pointerdown', e => { if (!S || !S.pos || S.at) return; const r = plat.getBoundingClientRect(); let b = null, bd = 44; for (const c of crew) { if (c.pes) continue; const v = c.m.position.clone(); v.y += .9 * (c.s || 1); v.project(cam); const w = Math.hypot((v.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - v.y) / 2 * r.height - (e.clientY - r.top)); if (w < bd) { bd = w; b = c } } if (!b) return; const p = bod(e), z = b.n ? l.st.find(q => q.n === b.n) : null, o = z ? [z.x, z.y] : way(l, b.u, S.t); if (!p) return; vez = { c: b, z, d: [o[0] - p[0], o[1] - p[1]], hnul: 0 }; S.play = 0; ctl.enabled = false; plat.setPointerCapture(e.pointerId); e.stopImmediatePropagation() }, true);
+    plat.addEventListener('pointermove', e => { if (!vez) return; e.stopImmediatePropagation(); const p = bod(e); if (!p) return; const x = p[0] + vez.d[0], y = p[1] + vez.d[1]; if (!inside(x, y)) return; vez.hnul = 1; if (vez.z) { vez.z.x = Math.round(x); vez.z.y = Math.round(y); vez.c.m.position.copy(V(x, y)); okraj(); size() } else { const o = way(l, vez.c.u, S.t); shift(l, vez.c.i, S.t, x - o[0], y - o[1]); ask() } }, true);
+    const pust = e => { if (!vez) return; e.stopImmediatePropagation(); const v = vez; vez = null; ctl.enabled = true; if (v.hnul) { C.uloz(); ui() } }; plat.addEventListener('pointerup', pust, true); plat.addEventListener('pointercancel', pust, true);
     // klepnutí na značku
     let dn = null; const el = renderer.domElement; el.addEventListener('pointerdown', e => dn = [e.clientX, e.clientY]); el.addEventListener('pointerup', e => { if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 7) return; const r = el.getBoundingClientRect(); let b = null, bd = 34; for (const n in tags) { if (!tags[n].visible) continue; const v = tags[n].position.clone().project(cam); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - v.y) / 2 * r.height - 14 - (e.clientY - r.top)); if (d < bd) { bd = d; b = n } } if (b) look(b) });
     size();
@@ -139,8 +154,8 @@ if (s.s != null) arrow(s.x + 14 * Math.sin((s.s + C.NA) * Math.PI / 180), s.y + 
   async function ground() { const t = S, g = S.ground, n = !!S.at, m = await S.tex(g, n); if (S !== t || S.ground !== g || !!S.at !== n) return; S.mat.map = m; S.uN.value = n ? 1 : 0; S.ask() }
 
   function look(n) {
-    if (!S) return; const { l, C, V, ctl } = S, s = l.st.find(q => q.n === n), hon = n === '@honci' && l.post; S.at = s || hon ? n : ''; S.back = 0; ground();
-    S.wall.forEach(m => m.visible = !s && !hon); S.over.visible = !s && !hon; S.near.clear();
+    if (!S) return; const { l, C, V, ctl } = S, s = l.st.find(q => q.n === n), hon = n === '@honci' && l.dr; S.at = s || hon ? n : ''; S.back = 0; ground();
+    S.wall.forEach(m => m.visible = !s && !hon); S.dist.forEach(m => m.visible = !s && !hon); S.over.visible = !s && !hon; S.near.clear();
 for (const k in S.tags) S.tags[k].visible = k !== n;
     if (s) {
       const high = /Kazatelna/.test(s.m) ? 5.5 : 1.7, dir = ((s.s == null ? l.tlak + 180 : s.s) + C.NA) * Math.PI / 180, e = V(s.x, s.y, high), d = new THREE.Vector3(Math.sin(dir), 0, -Math.cos(dir)), f = V(s.x + d.x * 60, s.y - d.z * 60, high);
@@ -157,13 +172,13 @@ for (const k in S.tags) S.tags[k].visible = k !== n;
   }
 
   // --- honci: cesta lečí, u = místo v řadě 0–1, t = postup 0–1
-  const NH = 5, ND = 3;
+  const osa = l => { const n = l.dr[0].length, M = Array.from({ length: n }, (_, k) => [0, 1].map(q => l.dr.reduce((a, d) => a + d[k][q], 0) / l.dr.length)), L = [0]; for (let k = 1; k < n; k++) L.push(L[k - 1] + (Math.hypot(M[k][0] - M[k - 1][0], M[k][1] - M[k - 1][1]) || 1)); return L.map(v => v / L[n - 1]) };
   function way(l, u, t) {
-    const R = l.post.map(([a, b]) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]), M = l.post.map(([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), L = [0];
-    for (let n = 1; n < M.length; n++) L.push(L[n - 1] + Math.hypot(M[n][0] - M[n - 1][0], M[n][1] - M[n - 1][1]));
-    const d = t * L[L.length - 1]; let n = 1; while (n < L.length - 1 && d > L[n]) n++; const f = (d - L[n - 1]) / (L[n] - L[n - 1]);
-    return [R[n - 1][0] + (R[n][0] - R[n - 1][0]) * f, R[n - 1][1] + (R[n][1] - R[n - 1][1]) * f];
+    const T = osa(l), N = l.dr.length, f = Math.max(0, Math.min(N - 1, u * N - .5)), i = f | 0, j = Math.min(N - 1, i + 1); let k = 1; while (k < T.length - 1 && t > T[k]) k++; const g = (t - T[k - 1]) / (T[k] - T[k - 1]), at = d => [d[k - 1][0] + (d[k][0] - d[k - 1][0]) * g, d[k - 1][1] + (d[k][1] - d[k - 1][1]) * g], a = at(l.dr[i]), b = at(l.dr[j]);
+    return [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
   }
+  // posun honce i v postupu t; zbytek jeho cesty se plynule přizpůsobí
+  function shift(l, i, t, dx, dy) { const T = osa(l), w = T.map(v => 1 - Math.abs(v - t)); let k = 1; while (k < T.length - 1 && t > T[k]) k++; const g = (t - T[k - 1]) / (T[k] - T[k - 1]), s = w[k - 1] * (1 - g) + w[k] * g; l.dr[i].forEach((p, n) => { p[0] += dx * w[n] / s; p[1] += dy * w[n] / s }) }
   const M_ = c => new THREE.MeshLambertMaterial({ color: c });
   const part = (g, geo, col, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(geo, M_(col)); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m };
   const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n), bx = (a, b, c) => new THREE.BoxGeometry(a, b, c);
@@ -203,7 +218,7 @@ for (const k in S.tags) S.tags[k].visible = k !== n;
     const id = S.pid = (S.pid || 0) + 1, step = now => { if (!S || S.my !== my || !S.play || S.pid !== id) return; const dt = Math.min(.1, (now - last) / 1000); last = now; setT(S.t + dt / D); $('.vp input').value = S.t * 1000; if (S.t >= 1) { S.play = 0; bar(); S.ask() } else requestAnimationFrame(step) };
     bar(); S.ask(); if (on) requestAnimationFrame(step);
   }
-  function bar() { const p = $('.vp'); p.hidden = !S.l.post; p.style.display = S.l.post ? '' : 'none'; $('[data-v=hraj]').textContent = S.play ? 'Zastavit' : S.t > .995 ? 'Přehrát znovu' : 'Přehrát leč'; $('.vp input').value = S.t * 1000; const o = $('[data-v=oto]'); o.hidden = !S.l.st.some(q => q.n === S.at); if (!S.back) o.textContent = 'K honcům' }
+  function bar() { const p = $('.vp'); p.hidden = !S.l.dr; p.style.display = S.l.dr ? '' : 'none'; $('[data-v=hraj]').textContent = S.play ? 'Zastavit' : S.t > .995 ? 'Přehrát znovu' : 'Přehrát leč'; $('.vp input').value = S.t * 1000; const w = $('[data-v=pos]'); w.hidden = !!S.at; w.setAttribute('aria-pressed', !!S.pos); const o = $('[data-v=oto]'); o.hidden = !S.l.st.some(q => q.n === S.at); if (!S.back) o.textContent = 'K honcům' }
 
   // oblouk ve vzdálenosti R metrů, ±30° od směru střelby
   function ring(s, R, dir) {
@@ -213,12 +228,13 @@ for (const k in S.tags) S.tags[k].visible = k !== n;
     const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), sizeAttenuation: false, depthTest: false, transparent: true })); p.scale.set(.15, .056, 1); p.position.copy(a[R < 75 ? 5 : a.length - 6]); p.position.y += R * .03; p.renderOrder = 7; near.add(p);
   }
 
+  const mn = (n, a, b, c) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`;
   function ui() {
     const { l, C, i } = S, s = l.st.find(q => q.n === S.at), e = C.esc, me = C.moje(i);
     const hon = S.at === '@honci', role = s && (S.back ? 'Do leče se nestřílí' : s.s == null ? 'Zástava, nestřílí se' : 'Střelba ' + C.SM[s.s]);
     $('.vt').textContent = s ? `${s.n}: ${s.m}` : hon ? `Honci: ${l.n}` : `${l.zal ? 'Záloha' : i + 1 + '. leč'}: ${l.n}`;
-    $('.vi').innerHTML = s ? `<b>${role}</b>${s.o ? `<p class="warnb">${e(s.o)}</p>` : ''}<p>Tažením se rozhlédnete. Oranžový stín je člověk nebo pes za překážkou. Postavy v dálce jsou zvětšené, stromy přibližné, čáry ukazují jen vzdálenost. Výhled a bezpečný směr ověřte na místě.</p>` : hon ? `<p>${e(l.honci)} Počet podle návrhu: ${NH} honců a ${ND} psi.</p>` : `<p>${l.st.filter(q => q.s != null).length} střelců${(z => z > 1 ? `, ${z} zástavy s praporkem` : z ? ', zástava s praporkem' : '')(l.st.filter(q => q.s == null).length)}, ${NH} honců a ${ND} psi. Barevná šipka je směr střelby. Klepnutím na číslo se postavíte na stanoviště.</p>`;
-    $('.vs').innerHTML = `<button data-n="" aria-pressed="${!S.at}">Celá leč</button>` + (l.post ? `<button data-n="@honci" aria-pressed="${hon}">Honci</button>` : '') + l.st.map(q => `<button data-n="${e(q.n)}" aria-pressed="${q.n === S.at}">${e(q.n)}${me === q.n ? ' (moje)' : ''}</button>`).join(''); bar();
+    $('.vi').innerHTML = s ? `<b>${role}</b>${s.o ? `<p class="warnb">${e(s.o)}</p>` : ''}<p><strong>Sousedé: ${e(C.sous(l, s.n))}</strong></p><p>Tažením se rozhlédnete. Oranžový stín je člověk nebo pes za překážkou. Postavy v dálce jsou zvětšené, stromy přibližné, čáry ukazují jen vzdálenost. Výhled a bezpečný směr ověřte na místě.</p>` : hon ? `<p>${e(l.honci)} Teď: ${mn(l.dr ? l.dr.length : 0, 'honec', 'honci', 'honců')} a ${mn(l.dr ? l.psi : 0, 'pes', 'psi', 'psů')}.</p>` : `<p>${mn(l.st.filter(q => q.s != null).length, 'střelec', 'střelci', 'střelců')}${(z => z > 1 ? `, ${z} zástavy s praporkem` : z ? ', zástava s praporkem' : '')(l.st.filter(q => q.s == null).length)}, ${mn(l.dr ? l.dr.length : 0, 'honec', 'honci', 'honců')} a ${mn(l.dr ? l.psi : 0, 'pes', 'psi', 'psů')}. Barevná šipka je směr střelby. ${S.pos ? 'Chyťte střelce nebo honce a posuňte ho.' : 'Klepnutím na číslo se postavíte na stanoviště.'}</p>`;
+    $('.vs').innerHTML = `<button data-n="" aria-pressed="${!S.at}">Celá leč</button>` + (l.dr ? `<button data-n="@honci" aria-pressed="${hon}">Honci</button>` : '') + l.st.map(q => `<button data-n="${e(q.n)}" aria-pressed="${q.n === S.at}">${e(q.n)}${me === q.n ? ' (moje)' : ''}</button>`).join(''); bar();
     $('[data-v=les]').setAttribute('aria-pressed', S.forest.visible); $('[data-v=ort]').setAttribute('aria-pressed', S.ground === 'ort');
     const b = $('.vs [aria-pressed=true]'), g = $('.vs'); g.scrollLeft = b.offsetLeft - g.offsetLeft - 60; box().style.setProperty('--sc', l.c);
   }
@@ -226,8 +242,9 @@ for (const k in S.tags) S.tags[k].visible = k !== n;
   async function act(v) {
     if (v === 'x') return close(); if (!S || !S.tex) return;
     if (v === 'les') S.forest.visible = !S.forest.visible;
+    if (v === 'pos') { S.pos = !S.pos; return ui() }
     if (v === 'hraj') return play(!S.play);
-    if (v === 'oto' && S.eye) { S.back = !S.back; ui(); const [p, d] = S.eye; $('[data-v=oto]').textContent = S.back ? 'Ke střelbě' : 'K honcům'; return fly(p, p.clone().add(S.back ? (S.l.post ? S.V(...way(S.l, .5, S.t), 2).sub(p).normalize() : d.clone().negate()) : d), () => { S.ctl.minDistance = S.ctl.maxDistance = 1; S.ctl.minPolarAngle = .9; S.ctl.maxPolarAngle = 2.1 }) }
+    if (v === 'oto' && S.eye) { S.back = !S.back; ui(); const [p, d] = S.eye; $('[data-v=oto]').textContent = S.back ? 'Ke střelbě' : 'K honcům'; return fly(p, p.clone().add(S.back ? (S.l.dr ? S.V(...way(S.l, .5, S.t), 2).sub(p).normalize() : d.clone().negate()) : d), () => { S.ctl.minDistance = S.ctl.maxDistance = 1; S.ctl.minPolarAngle = .9; S.ctl.maxPolarAngle = 2.1 }) }
     if (v === 'ort') { S.ground = S.ground === 'ort' ? 'por' : 'ort'; ground() }
     ui(); S.ask();
   }
@@ -238,5 +255,5 @@ for (const k in S.tags) S.tags[k].visible = k !== n;
   document.addEventListener('click', e => { const t = e.target.closest('#v3 button'); if (!t) return; if (t.dataset.v) act(t.dataset.v); else if ('n' in t.dataset) look(t.dataset.n) });
   document.addEventListener('input', e => { if (S && S.l && e.target.matches('#v3 .vp input')) { S.play = 0; setT(e.target.value / 1000); const v = e.target.value; bar(); e.target.value = v } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !box().hidden) { close(); e.stopPropagation() } }, true);
-  return { open, close, get stav() { return S } };
+  return { way, shift, open, close, get stav() { return S } };
 })();
