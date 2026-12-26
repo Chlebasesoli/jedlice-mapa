@@ -117,6 +117,7 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 .hz .zn{display:none}.hz #map .ic{width:19px;height:19px;border-width:1.5px}.hz #map .ic svg{width:12px;height:12px}.hz #map .lo .ic{width:9px;height:9px;border-width:1px}.hz #map .lo .ic svg{display:none}.lb.od{font:700 21px "Barlow Condensed",sans-serif;color:#1b2a21;opacity:.85}#wrap:not(.hz) .od{display:none}
 .leaflet-bar a{width:44px!important;height:44px!important;line-height:42px!important;font-size:22px!important;color:#1b2a21;background:#fbf9f3}
 .leaflet-control-scale-line{background:#fbf9f3dd;color:#1b2a21;font:600 13px Barlow,sans-serif}
+.leaflet-dl-pane{filter:brightness(1.28) saturate(1.2)}
 @media(max-width:899px){#p-wind,#p-meas{max-height:46%}#p-zap,#p-cek{max-height:60%}#p-nah{max-height:50%}.nh #leg{display:none}.seg button{padding:0 10px;font-size:15px}}
 @media(min-width:900px){#bar{grid-template-columns:repeat(6,130px);justify-content:center}#info,#panel,.tl{left:auto;right:12px;bottom:12px;width:390px;border-radius:16px;max-height:calc(100% - 24px)}#base{grid-template-columns:repeat(4,150px)}}
 #login{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#2f5a42,#13251b);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow:auto}
@@ -158,12 +159,12 @@ dt{color:var(--mut)}dd{margin:0;font-weight:500}
 <div class="mix"><label for="mx" id="ml">Prolnout s leteckou mapou</label><input id="mx" type="range" min="0" max="100" value="0"></div>
 <div id="vb"></div><div id="tg"></div>
 <h3>Největší kryty</h3>
-<p class="n">Souvislé mladé porosty vysoké v roce 2022 1–16 m. Kde zvěř opravdu zaléhá, ukážou až stopy a fotopasti.</p>
+<p class="n">Největší souvislé houštiny do 14 m podle snímků z června 2025. Kde zvěř opravdu zaléhá, ukážou až stopy a fotopasti.</p>
 <div id="kl"></div>
 <h3>Odkud data jsou</h3>
-<p class="n">Porostní mapa: Lesy ČR přes Národní lesnický institut, stav k 31. 12. předchozího roku. Růstové fáze a dřeviny 2022: Národní lesnický institut, z leteckých a družicových snímků. Terén, letecký snímek, cesty a voda: ČÚZK. Hranice honitby: ÚHÚL. Zařízení a úlovky: iHonitba, 26. 12. 2026.</p>
+<p class="n">Porostní mapa: Lesy ČR přes Národní lesnický institut, stav k 31. 12. předchozího roku. Letecký snímek a výšky stromů: ČÚZK, snímkováno 11. 6. 2025, novější pro Jedlici není. Nové paseky a zimní zeleň: družice Sentinel-2 (Copernicus), srpen 2025 až září 2026. Dřeviny: Národní lesnický institut 2022. Terén, cesty a voda: ČÚZK. Hranice honitby: ÚHÚL. Zařízení a úlovky: iHonitba, 26. 12. 2026.</p>
 <p class="n">Hranice je orientační. Její obrys měří 983 ha, úředně má honitba 933 ha. U Rakouska se řiďte hraničními kameny.</p>
-<p class="n">Růstové fáze jsou z výšky korun, ne z věku. Od roku 2022 porosty povyrostly a mohlo se těžit. Místa bez čísel v porostní mapě patří jiným vlastníkům než Lesům ČR.</p>
+<p class="n">Růstové fáze a houštiny jsou spočítané z výšky korun po 1 metru, ne z věku. Pod vysokým lesem snímek podrost většinou nevidí. Místa bez čísel v porostní mapě patří jiným vlastníkům než Lesům ČR.</p>
 </section>
 <section id="v3" hidden aria-label="3D pohled"><div class="vh"><button data-v="x">Zpět do mapy</button><i></i><button data-v="les" aria-pressed="true">Stromy</button><button data-v="ort" aria-pressed="false">Letecká</button></div><div class="vc"></div><p class="vm" hidden role="status"></p><div class="vf"><h2 class="vt"></h2><div class="seg vs"></div><div class="vp"><button data-v="hraj">Přehrát leč</button><input type="range" min="0" max="1000" value="0" aria-label="Postup honců lečí"><button data-v="pos" aria-pressed="false">Posouvat</button><button data-v="oto" hidden>Otočit se</button></div><div class="vi"></div></div></section>
 </div>
@@ -179,24 +180,30 @@ const DR=['','Smrk','Buk','Borovice','Ostatní listnaté','Dub','Těžba','Smí�
 const ZO=['','Louka','Pole','Les','Voda','Mokřina'];
 const BA={por:['Porosty',[['#f4ecd8','Holina, do 1 m'],['#ffe680','Kultura 1–3 m'],['#ffb000','Mlazina 3–6 m'],['#ee7433','Tyčovina 6–16 m'],['#abcb8d','Kmenovina 16–22 m'],['#5d9264','Kmenovina nad 22 m'],['#e3edb5','Louka']]],
 rel:['Reliéf',[['#cfe3c0','530 m n. m.'],['#f5e6b0','650 m'],['#e9c48c','710 m'],['#cf9a6c','770 m'],['#efe6de','825 m']],'Vrstevnice po 5 m'],
-ort:['Letecká',[],'Ortofoto ČÚZK'],
+ort:['Letecká',[],'Ortofoto ČÚZK 11. 6. 2025'],
 drv:['Dřeviny',[['#6d9a72','Smrk'],['#4a67a8','Borovice'],['#e08a2c','Buk'],['#8f7a1e','Dub'],['#d9c64a','Ostatní listnaté'],['#a9a294','Smíšené, nejisté']]]};
 const S=d=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
 const T={kaz:['Kazatelny','#8c1d18',S('M3 1h10l2 4H1zM3 6h10v4H3zM4 11h2l-1 5H3zM10 11h2l1 5h-2z')],sed:['Sedačky','#c2410c',S('M4 1h2v6h6v2H6v1h6v6h-2v-4H6v4H4z')],sla:['Slaniska','#0e7490',S('M5 1h6v3l1 2v9H4V6l1-2z')],kal:['Kaliště','#5b4636',S('M8 1c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z')],krm:['Samokrmítka','#4d7c0f',S('M2 2h12l-3 6v2h3v4H2v-4h3V8z')],fot:['Fotopasti','#1e3a8a',S('M1 4h4l1-2h4l1 2h4v10H1zM8 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')],bar:['Neprůjezdná cesta','#be123c',S('M2 6h12v4H2z')],sraz:['Sraz na naháňku 9. 1.','#d9480f',S('M3 1h10v8H5v6H3z')],osm:['Posedy k ověření','#6b7280',S('M7 10h2v-1c2-1 3-2 3-4a4 4 0 0 0-8 0h2a2 2 0 0 1 4 0c0 1-1 2-3 3zM7 12h2v2H7z')],zeb:['Žebřík, nefunkční','#6b7280',S('M4 1h2v3h4V1h2v14h-2v-2H6v2H4zM6 6v1h4V6zM6 9v2h4V9z')]};
 const UC={c:['#111827','černá'],s:['#a16207','srnčí'],o:['#6d28d9','ostatní']};
-let D,G,GW=0,GH=0,cur='por',mark,tm,NA=0,mix=0,tool='',wind=-1;
+let VY=null,D,G,GW=0,GH=0,cur='por',mark,tm,NA=0,mix=0,tool='',wind=-1;
 const OD=[[609,968,525],[610,860,760],[611,836,1172],[612,694,1112],[613,566,1354],[614,392,1530],[615,333,1197],[616,418,1096],[617,481,928],[618,583,966],[619,724,744],[620,590,648],[621,662,415],[622,465,655],[623,300,385]].map(a=>[a[0],1200+a[1]/.3,6300-a[2]/.3]);
 const SV=['severu','severovýchodu','východu','jihovýchodu','jihu','jihozápadu','západu','severozápadu'],SK=['S','SV','V','JV','J','JZ','Z','SZ'];
 const map=L.map('map',{crs:L.CRS.Simple,minZoom:-4.5,maxZoom:2,zoomSnap:.25,zoomDelta:.5,preferCanvas:true,zoomControl:false,attributionControl:false,maxBoundsViscosity:.8});
 L.control.zoom({position:'bottomright',zoomInTitle:'Přiblížit',zoomOutTitle:'Oddálit'}).addTo(map);
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
-for(const [n,z] of [['ou',190],['od',195],['base',200],['det',210],['lcr',250]]){const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'}
+for(const [n,z] of [['ou',190],['od',195],['base',200],['det',210],['dl',215],['lcr',250]]){const p=map.createPane(n);p.style.zIndex=z;p.style.pointerEvents='none'}
 const P=a=>a.map(q=>[q[1],q[0]]);
 const bnd=(r,k)=>{const [x0,y0,x1,y1]=D.b,w=(x1-x0)/4,h=(y1-y0)/6;return[[y1-(r+1)*h,x0+k*w],[y1-r*h,x0+(k+1)*w]]};
 const det={},ov={};
 function spread(){const R=[],pr=e=>{const c=e.className;return / kr/.test(c)?0:/ od/.test(c)?1:/obec/.test(c)?1:/ zn/.test(c)&&!/kt/.test(c)?2:/teren|misto|sakral/.test(c)?3:4};
  const A=[...document.querySelectorAll('#map .lb')].filter(e=>e.offsetWidth).map(e=>[pr(e),e.getBoundingClientRect(),e]).sort((a,b)=>a[0]-b[0]);
  for(const [p,q,e] of A){const hit=p&&R.some(o=>q.left<o.right&&q.right>o.left&&q.top<o.bottom-3&&q.bottom>o.top+3);e.classList.toggle('off',!!hit);if(!hit)R.push(q)}}
+let dl=null,dt=0,dk='';
+function detail(z,B){clearTimeout(dt);if(!/github\.io$/.test(location.hostname))return;if(cur!=='ort'||z<.25){dl?.remove();dl=null;dk='';return}
+ dt=setTimeout(()=>{const X0=-739577,Y0=-1198039,x1=Math.max(D.b[0],B.getWest()),x2=Math.min(D.b[2],B.getEast()),y1=Math.max(D.b[1],B.getSouth()),y2=Math.min(D.b[3],B.getNorth());if(x2-x1<5||y2-y1<5)return;
+  const q=Math.min(8,Math.pow(2,z)*Math.min(2,devicePixelRatio||1)),w=Math.min(2600,Math.round((x2-x1)*q)),v=Math.min(2600,Math.round((y2-y1)*q)),k=[x1,y1,x2,y2].map(a=>a.toFixed(1)).join();if(k===dk)return;dk=k;
+  const n=L.imageOverlay(`https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer/export?bbox=${(X0+x1).toFixed(1)},${(Y0+y1).toFixed(1)},${(X0+x2).toFixed(1)},${(Y0+y2).toFixed(1)}&bboxSR=5514&imageSR=5514&size=${w},${v}&format=jpg&f=image`,[[y1,x1],[y2,x2]],{pane:'dl'});
+  n.once('load',()=>{if(dk===k){dl?.remove();dl=n}else n.remove()}).once('error',()=>{n.remove();if(dk===k)dk=''}).addTo(map)},350)}
 function tiles(){
  const z=map.getZoom(),B=map.getBounds(),want=new Set,see=i=>B.intersects(bnd(...i.split('_').map(Number)));
  if(z>=-2)for(const i of D.idx)if(see(i))want.add(cur+'_'+i);
@@ -204,7 +211,7 @@ function tiles(){
  if(lay.lcr.on&&z>=-1.25)for(const i of D.li)if(see(i))want.add('lcr_'+i);
  for(const k in det)if(!want.has(k)&&(k.startsWith('lcr')||!k.startsWith(cur)||z<-2)){det[k].remove();delete det[k]}
  for(const k of want)if(!det[k])det[k]=L.imageOverlay(`b/${k}.${k.startsWith('lcr')?'png':'jpg'}`,bnd(...k.split('_').slice(1).map(Number)),{pane:k.startsWith('lcr')?'lcr':k.startsWith('ort')&&cur!=='ort'?'od':'det'}).addTo(map);
- $('wrap').classList.toggle('hz',z<-.75);clearTimeout(tm);tm=setTimeout(spread,60)}
+ detail(z,B);$('wrap').classList.toggle('hz',z<-.75);clearTimeout(tm);tm=setTimeout(spread,60)}
 function setMix(){const on=mix&&cur!=='ort';for(const n of ['base','det'])map.getPane(n).style.opacity=on?1-mix/100:1;
  if(on)(ov.under??=L.imageOverlay('b/ort.jpg',[[D.b[1],D.b[0]],[D.b[3],D.b[2]]],{pane:'ou'})).addTo(map);else ov.under?.remove();$('mx').disabled=cur==='ort';tiles()}
 function setBase(b){cur=b;for(const e of $('base').children)e.setAttribute('aria-pressed',e.dataset.b===b);
@@ -216,18 +223,19 @@ const div=(h,x,y,int)=>L.marker([y,x],{icon:L.divIcon({className:'',html:h,iconS
 const ico=t=>`<div class="ic" style="--c:${T[t][1]}">${T[t][2]}</div>`;
 const m=d=>d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km',ha=v=>String(v).replace('.',',')+' ha';
 function ll(x,y){const [a,b,c,d]=D.geo,u=(x-D.b[0])/(D.b[2]-D.b[0]),w=(y-D.b[1])/(D.b[3]-D.b[1]);return[0,1].map(i=>(a[i]*(1-u)+b[i]*u)*(1-w)+(c[i]*(1-u)+d[i]*u)*w)}
-const info=(x,y)=>{const c=Math.floor((x-D.b[0])/4),r=Math.floor((D.b[3]-y)/4);if(!G||c<0||r<0||c>=GW||r>=GH)return null;const i=(r*GW+c)*4,v=G[i]<<16|G[i+1]<<8|G[i+2];return{h:500+(v>>10)/10,f:v>>7&7,z:v&7,d:v>>3&15}};
+const info=(x,y)=>{const c=Math.floor((x-D.b[0])/4),r=Math.floor((D.b[3]-y)/4);if(!G||c<0||r<0||c>=GW||r>=GH)return null;const i=(r*GW+c)*4,v=G[i]<<16|G[i+1]<<8|G[i+2];return{h:500+(v>>10&4095)/10,f:v>>7&7,z:v&7,d:v>>3&15,t:v>>22,v:VY?VY[i]/5:0}};
 function cell(x,y){const c=Math.floor((x-D.b[0])/4),r=Math.floor((D.b[3]-y)/4);if(!G||c<1||r<1||c>=GW-1||r>=GH-1)return null;
- const g=(c,r)=>{const i=(r*GW+c)*4;return G[i]<<16|G[i+1]<<8|G[i+2]},h=v=>500+(v>>10)/10,v=g(c,r);
+ const g=(c,r)=>{const i=(r*GW+c)*4;return G[i]<<16|G[i+1]<<8|G[i+2]},h=v=>500+(v>>10&4095)/10,v=g(c,r);
  const dx=(h(g(c+1,r))-h(g(c-1,r)))/8,dy=(h(g(c,r-1))-h(g(c,r+1)))/8,a=(Math.atan2(-dx,-dy)*180/Math.PI-NA+720)%360;
- return{h:Math.round(h(v)),f:v>>7&7,d:v>>3&15,z:v&7,s:Math.round(Math.atan(Math.hypot(dx,dy))*180/Math.PI),a:['sever','severovýchod','východ','jihovýchod','jih','jihozápad','západ','severozápad'][Math.round(a/45)%8]}}
+ return{h:Math.round(h(v)),f:v>>7&7,d:v>>3&15,z:v&7,t:v>>22,v:VY?VY[(r*GW+c)*4]/5:0,s:Math.round(Math.atan(Math.hypot(dx,dy))*180/Math.PI),a:['sever','severovýchod','východ','jihovýchod','jih','jihozápad','západ','severozápad'][Math.round(a/45)%8]}}
+const HT=['','Odrůstající kultura 1–3 m','Houština 3–10 m','Hustá tyčkovina 10–14 m','Podrost pod vyšším lesem'];
 const VZ=['na sever','na severovýchod','na východ','na jihovýchod','na jih','na jihozápad','na západ','na severozápad'];
 const WT=['vhodný','s rizikem','nevhodný'];
 const near=(x,y)=>D.kry.map((k,i)=>[i,Math.min(...k.poly.map((p,j)=>{const q=k.poly[(j+1)%k.poly.length],a=q[0]-p[0],b=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*a+(y-p[1])*b)/(a*a+b*b||1)));return Math.hypot(p[0]+a*t-x,p[1]+b*t-y)}))]).sort((a,b)=>a[1]-b[1])[0];
 const cone=(x,y,w)=>{const a=(w*45+180+NA)*Math.PI/180,o=[[x,y]];for(let d=-20;d<=20;d+=5){const e=a+d*Math.PI/180;o.push([x+300*Math.sin(e),y+300*Math.cos(e)])}return o};
 function scent(x,y,w){let n=0,k=0,first=0;const a=(w*45+180+NA)*Math.PI/180;
- for(let r=20;r<=300;r+=8)for(let d=-20;d<=20;d+=4){const e=a+d*Math.PI/180,c=info(x+r*Math.sin(e),y+r*Math.cos(e));if(!c)continue;n+=r;if(c.z===3&&c.f>0&&c.f<4){k+=r;first||=r}}
- const p=n?Math.round(k/n*100):0;return{p,c:p<8?0:p<25?1:2,t:p?`mladý porost v ${p} % pachového pásu`:'pach nejde do mladého porostu'}}
+ for(let r=20;r<=300;r+=8)for(let d=-20;d<=20;d+=4){const e=a+d*Math.PI/180,c=info(x+r*Math.sin(e),y+r*Math.cos(e));if(!c)continue;n+=r;if(c.t){k+=r;first||=r}}
+ const p=n?Math.round(k/n*100):0;return{p,c:p<8?0:p<25?1:2,t:p?`houštiny v ${p} % pachového pásu`:'pach nejde do houštiny'}}
 // ---------- výhled z posedů: azimut od severu, kam se z posedu hlavně kouká ----------
 let mir=null,vg=null;
 const jePosed=q=>/kaz|sed/.test(q.t),klicS=q=>q.t+':'+q.n,vyhled=q=>D.smery?.[klicS(q)]??q.v??null,rozd=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
@@ -263,10 +271,10 @@ function denSl(k){const n=new Date(),o=new Date(n.getFullYear(),n.getMonth(),n.g
 let ck=0,nouze=false,ckV=false;try{nouze=localStorage.jedliceNouze==='1'}catch{}
 function okna(){const N=Date.now(),o=[{n:'Teď',t:N,l:''}];for(let k=0;k<3;k++){const d=denSl(k),j=['dnes','zítra','pozítří'][k];if(d.r+36e5>N)o.push({n:j+' ráno',t:d.r,l:'východ '+hod(d.r)});if(d.s+36e5>N)o.push({n:j+' večer',t:d.s,l:'západ '+hod(d.s)});const z=d.o+22*36e5;if(z+72e5>N&&k<2)o.push({n:k?'zítra v noci':'dnes v noci',t:z,l:'kolem 22:00'})}return o}
 const vysekPodil=(q,v,R,W,f)=>{let n=0,k=0;const a=(v+NA)*RD;for(let r=12;r<=R;r+=8)for(let d=-W;d<=W;d+=6){const e=a+d*RD,c=info(q.x+r*Math.sin(e),q.y+r*Math.cos(e));if(c){n+=r;if(f(c))k+=r}}return n?k/n:0};
-const mladý=c=>c.z===3&&c.f>0&&c.f<4,volno=c=>c.z===1||c.z===2||c.z===5||c.f<2;
+const mladý=c=>c.t>0,volno=c=>c.z===1||c.z===2||c.z===5||c.f<2;
 function hodnot(q,w){const P=[],M=[];let b=50;const v=vyhled(q);
  if(w!=null){const s=vitrPosed(q,w);if(s.c===0){b+=20;P.push('vítr je dobrý, '+s.t)}else if(s.c===1)M.push(s.t);else{b-=40;M.push(s.t)}}
- const ml=vysekPodil(q,0,200,180,mladý);if(ml>.08){b+=Math.min(18,ml*70);P.push(`kryt do 200 m (${Math.round(ml*100)} % mladého porostu)`)}
+ const ml=vysekPodil(q,0,200,180,mladý);if(ml>.05){b+=Math.min(18,ml*90);P.push(`houštiny do 200 m (${Math.round(ml*100)} % plochy)`)}
  if(v!=null){const o=vysekPodil(q,v,120,30,volno);b+=o*18;if(o>.5)P.push('otevřený výhled')}else M.push('výhled není nastavený');
  const u=D.u.filter(a=>Math.hypot(a.x-q.x,a.y-q.y)<=250).length;if(u){b+=Math.min(15,u*5);P.push(`${u}× uloveno do 250 m`)}
  let z=0,zn=0;for(const p of pozL){const d=(Date.now()-p.cas)/864e5;if(p.k!=='sko'&&d<45&&Math.hypot(p.x-q.x,p.y-q.y)<=350){z+=Math.exp(-d/15);zn++}}if(zn){b+=Math.min(24,z*8);P.push(`${zn}× čerstvý zápis do 350 m`)}
@@ -318,7 +326,7 @@ function show(t,x,y,rows,note){
  if(mir){mirNa(x,y);return}if(tool==='zap'){zapCti();zapNa(x,y);return}
  if(tool==='meas'){mp.push([x,y]);meas();return}
  const [lo,la]=ll(x,y),c=cell(x,y),k=D.z.filter(q=>/kaz|sed/.test(q.t)).map(q=>[q,Math.hypot(q.x-x,q.y-y)]).sort((a,b)=>a[1]-b[1])[0],R=[...(rows||[])];
- if(c){if(c.z)R.push(['Povrch',ZO[c.z]]);if(c.z===3||!c.z&&c.f)R.push(['Porost 2022',FA[c.f]]);if(c.d&&c.f>2&&c.z!==1)R.push(['Dřevina',DR[c.d]]);R.push(['Výška',c.h+' m n. m.'],['Svah',c.s<3?'téměř rovina':`${c.s}°, sklon na ${c.a}`])}
+ if(c){if(c.z)R.push(['Povrch',ZO[c.z]]);if(c.z===3||!c.z&&c.f)R.push(['Porost',(c.t?HT[c.t]:FA[c.f])+(c.v>=1?`, nejvyšší strom tu má ${Math.round(c.v)} m`:'')]);if(c.d&&c.f>1&&c.z!==1)R.push(['Dřevina',DR[c.d]]);R.push(['Výška',c.h+' m n. m.'],['Svah',c.s<3?'téměř rovina':`${c.s}°, sklon na ${c.a}`])}
  if(k[1]>3&&!R.some(q=>q[0].startsWith('Posed')))R.push(['Nejbližší posed',`${k[0].n}, ${m(k[1])}`]);
  const st=D.z.find(q=>/kaz|sed/.test(q.t)&&q.x===x&&q.y===y);
  if(st){const v=vyhled(st);R.unshift(['Výhled',v==null?'zatím nenastavený':`${VZ[Math.round(v/45)%8]} (${v}°)`]);const u=D.u.filter(q=>Math.hypot(q.x-x,q.y-y)<=200).length;R.push(['Úlovky do 200 m',u?String(u):'žádný s polohou']);const n=near(x,y);if(n)R.push(['Nejbližší kryt',`č. ${n[0]+1}, ${n[1]<5?'přímo tady':m(n[1])}`]);if(wind>=0){const w=vitrPosed(st,wind);R.push([`Vítr od ${SV[wind]}`,WT[w.c]+', '+w.t])}}
@@ -418,7 +426,7 @@ function planKlik(e,l){const b=e.target.closest('button');if(!b)return false;con
  return false}
 function hdraw(){hg?.remove();hg=L.layerGroup();if(!lay.nah.on&&tool!=='nah')return;hg.addTo(map);const det=tool==='nah';
  H.lece.forEach((l,i)=>{const on=hv===i;if(l.zal&&!(det&&on))return;const dim=det&&hv>=0&&!on;if(det&&hv>=0&&l.zal!==H.lece[hv].zal&&!on&&H.lece[hv].zal)return;
-  if(l.poly.length){L.polygon(P(l.poly),{color:'#fff',weight:dim?4:8,opacity:.85,fill:false,interactive:false}).addTo(hg);L.polygon(P(l.poly),{color:l.c,weight:dim?2:4,opacity:dim?.6:1,fillColor:l.c,fillOpacity:dim?.08:.2}).on('click',ST(()=>hopen(i))).addTo(hg)}
+  if(l.poly.length){L.polygon(P(l.poly),{color:'#fff',weight:dim?4:8,opacity:.85,fill:false,interactive:false}).addTo(hg);L.polygon(P(l.poly),{color:l.c,weight:dim?2:4,opacity:dim?.6:1,fillColor:l.c,fillOpacity:dim?.03:.07}).on('click',ST(()=>hopen(i))).addTo(hg)}
   if(l.lin)L.polyline(P(l.lin),{color:l.c,weight:5,dashArray:'2 9',interactive:false}).addTo(hg);
   if(on&&det&&!l.dr)for(const a of tlak(l)){L.polyline(P(a),{color:'#fff',weight:8,interactive:false}).addTo(hg);L.polyline(P(a),{color:'#1b2a21',weight:4,interactive:false}).addTo(hg)}
   if(!on||!det){const x=mid(l)[0],y=Math.max(...l.poly.map(p=>p[1]));div(`<div class="lc" style="--c:${l.c}">${i+1}. ${esc(l.n)}</div>`,x,y,1).on('click',()=>hopen(i)).addTo(hg)}
@@ -478,7 +486,7 @@ function windy(){if(!wm&&wind<0)wauto();else if(wm==='auto')wauto(wa);whead();$(
  for(const [q,s] of A){const at=(R,d)=>[q.x+R*Math.sin(wa0+d*Math.PI/180),q.y+R*Math.cos(wa0+d*Math.PI/180)],o={color:C[s.c],weight:2.5,interactive:false};L.polygon(P(cone(q.x,q.y,wind)),{stroke:false,fillColor:C[s.c],fillOpacity:.2,interactive:false}).addTo(wg);
   for(const d of [-13,0,13])for(const [a,b] of [[40,90],[125,175],[210,260]]){L.polyline(P([at(a,d),at(b,d)]),o).addTo(wg);L.polyline(P([at(b-16,d-(d?0:0)-500/b),at(b,d),at(b-16,d+500/b)]),o).addTo(wg)}
   div(`<span class="lb zn vys" style="--k:${C[s.c]}">pach</span>`,...at(108,0)).addTo(wg)}
- $('wr').innerHTML=`<p class="n">Vítr od ${SV[wind]}. Barevné pásy se šipkami ukazují, kam táhne pach (300 m). Bílá výseč je výhled z posedu.</p>`+A.map(([q,s],i)=>`<button class="wk" data-i="${i}"><span>${esc(q.n)}<small>${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}, ${s.t}</small></span><span class="w w${s.c}">${WT[s.c]}</span></button>`).join('')+`<p class="n">Počítá se s mladým porostem 1–16 m po větru a s výhledem tam, kde je nastavený. Ne s tím, odkud zvěř opravdu chodí. V údolích a večer se vzduch točí, ověřte ho na místě.</p><div class="act"><button id="wo">Vypnout vítr</button></div>`+radaBtn();
+ $('wr').innerHTML=`<p class="n">Vítr od ${SV[wind]}. Barevné pásy se šipkami ukazují, kam táhne pach (300 m). Bílá výseč je výhled z posedu.</p>`+A.map(([q,s],i)=>`<button class="wk" data-i="${i}"><span>${esc(q.n)}<small>${T[q.t][0]==='Sedačky'?'Sedačka':'Kazatelna'}, ${s.t}</small></span><span class="w w${s.c}">${WT[s.c]}</span></button>`).join('')+`<p class="n">Počítá se s houštinami po větru a s výhledem tam, kde je nastavený. Ne s tím, odkud zvěř opravdu chodí. V údolích a večer se vzduch točí, ověřte ho na místě.</p><div class="act"><button id="wo">Vypnout vítr</button></div>`+radaBtn();
  $('wr').onclick=e=>{if(e.target.closest('[data-rada]')){radaStart();return}if(e.target.id==='wo'){wind=-1;wm='off';wa=null;windy();return}const b=e.target.closest('.wk');if(b){const q=A[b.dataset.i][0];goto(q.x,q.y,()=>show(q.n,q.x,q.y,[],q.d))}}}
 function meas(){mg?.remove();mg=L.layerGroup().addTo(map);if(mp.length>1)L.polyline(P(mp),{color:'#fff',weight:7,interactive:false}).addTo(mg),L.polyline(P(mp),{color:'#d9480f',weight:4,interactive:false}).addTo(mg);
  for(const q of mp)L.circleMarker([q[1],q[0]],{radius:6,color:'#fff',weight:2,fillColor:'#d9480f',fillOpacity:1,interactive:false}).addTo(mg);
@@ -489,11 +497,13 @@ function meas(){mg?.remove();mg=L.layerGroup().addTo(map);if(mp.length>1)L.polyl
  let up=0,dn=0,ref=hs[0];for(const v of hs)if(Math.abs(v-ref)>=2){v>ref?up+=v-ref:dn+=ref-v;ref=v}
  $('mr').innerHTML=`<p class="big">${len<1000?Math.round(len)+' m':(len/1000).toFixed(2).replace('.',',')+' km'}</p><dl><dt>Stoupání</dt><dd>${Math.round(up)} m</dd><dt>Klesání</dt><dd>${Math.round(dn)} m</dd><dt>Směr posledního úseku</dt><dd>${az}°</dd></dl><svg id="pf" viewBox="0 0 ${W} 120" preserveAspectRatio="none" role="img" aria-label="Výškový profil"><path d="M0 110${S.map(q=>`L${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join('')}L${W} 110z" fill="#5d9264"/></svg><p class="n">Profil trasy, od ${Math.round(lo)} do ${Math.round(hi)} m n. m.</p><div class="act"><button id="mu">Zpět o bod</button><button id="mc">Vymazat</button></div>`;
  $('mu').onclick=()=>{mp.pop();meas()};$('mc').onclick=()=>{mp=[];meas()}}
-const kryt=(k,i)=>show(`Kryt ${i+1}: ${k.j}`,k.x,k.y,[['Rozloha',ha(k.ha)],['Zpevněná cesta','obvykle '+m(k.dr)],['Voda',k.dw<15?'přímo u krytu':m(k.dw)],['Louka',m(k.dp)],['Posed od okraje',k.ds<5?`${k.st}, přímo v krytu`:`${k.st}, ${m(k.ds)}`]]);
+const kryt=(k,i)=>show(`Kryt ${i+1}: ${k.j}`,k.x,k.y,[['Rozloha',ha(k.ha)],['Výška','asi '+Math.round(k.v)+' m'],['V zimě',k.l>50?'listnatý, prosvítá':'jehličnatý, kryje i v zimě'],['Zpevněná cesta','obvykle '+m(k.dr)],['Voda',k.dw<15?'přímo u krytu':m(k.dw)],['Louka',m(k.dp)],['Posed od okraje',k.ds<5?`${k.st}, přímo v krytu`:`${k.st}, ${m(k.ds)}`]]);
 const ST=(fn)=>e=>{L.DomEvent.stop(e);if(tool==='meas'){mp.push([e.latlng.lng,e.latlng.lat]);meas()}else fn()};
 const lay={
  nah:{n:'Leče naháňky',s:'Obrys lečí a místo srazu',on:1,f:null},
- kry:{n:'Největší kryty',s:'12 souvislých mladých porostů podle rozlohy',f:g=>D.kry.forEach((k,i)=>{L.polygon(P(k.poly),{color:'#a21caf',weight:3,fillColor:'#a21caf',fillOpacity:.12}).on('click',ST(()=>kryt(k,i))).addTo(g);div(`<span class="lb kr">${i+1}</span>`,k.x,k.y).addTo(g)})},
+ hou:{n:'Houštiny',s:'Tmavě zelené jsou husté porosty 3–10 m, žluté kultury 1–3 m, hnědé hustá tyčkovina 10–14 m, modré podrost. Čárkovaný okraj znamená listnaté, v zimě prosvítá.',on:1,f:g=>{const C=[,'#c79a00','#0b4f34','#7a4a1c','#0369a1'];for(const q of D.hou||[])L.polygon(q.p.map(P),{color:C[q.t],weight:q.t===2?2:1.4,dashArray:q.l?'5 4':null,fillColor:C[q.t],fillOpacity:q.t===2?.34:.16}).on('click',ST(e=>{const c=q.p[0],x=c.reduce((s,p)=>s+p[0],0)/c.length,y=c.reduce((s,p)=>s+p[1],0)/c.length;show(HT[q.t],Math.round(x),Math.round(y),[['Rozloha',ha(q.ha)],['Výška','asi '+Math.round(q.v)+' m, červen 2025'],['V zimě',q.l?'listnatý nebo smíšený, prosvítá':'jehličnatý, kryje i v zimě']])})).addTo(g)}},
+ pas:{n:'Nové paseky',s:'Vytěženo mezi srpnem 2025 a zářím 2026, podle družice. Okraj je přibližný na 10–20 m.',on:1,f:g=>{for(const q of D.pas||[])L.polygon(q.p.map(P),{color:'#e11d48',weight:3,dashArray:'8 5',fillColor:'#fff',fillOpacity:.35}).on('click',ST(()=>{const c=q.p[0];show('Nová paseka',Math.round(c.reduce((s,p)=>s+p[0],0)/c.length),Math.round(c.reduce((s,p)=>s+p[1],0)/c.length),[['Rozloha','asi '+ha(q.ha)],['Vytěženo','mezi srpnem 2025 a zářím 2026']])})).addTo(g)}},
+ kry:{n:'Největší kryty',s:'12 největších souvislých houštin',f:g=>D.kry.forEach((k,i)=>{L.polygon(P(k.poly),{color:'#a21caf',weight:4,fillColor:'#a21caf',fillOpacity:.01}).on('click',ST(()=>kryt(k,i))).addTo(g);div(`<span class="lb kr">${i+1}</span>`,k.x,k.y).addTo(g)})},
  zir:{n:'Buk a dub, možný žír',s:'Porosty nad 16 m, kde družice viděla buk nebo dub',f:g=>{for(const c of D.zir)L.polygon(P(c),{color:'#7c2d12',weight:2,fillColor:'#f59e0b',fillOpacity:.5,interactive:false}).addTo(g)}},
  sn:{n:'Návrh slanisek N1–N9',s:'Plán ze září 2026, nutný souhlas Lesů ČR',f:g=>{for(const q of D.sn){L.circleMarker([q.y,q.x],{radius:9,color:'#0e7490',weight:3,dashArray:'4 3',fillColor:'#fff',fillOpacity:.8}).on('click',ST(()=>show('Navržené slanisko '+q.n,q.x,q.y,[],'Návrh z 21. 9. 2026. V iHonitbě zatím není.'))).addTo(g);div(`<span class="lb" style="transform:translate(12px,-50%)">${q.n}</span>`,q.x,q.y).addTo(g)}}},
  sec:{n:'Lovecký úsek „spodek“',s:'Jak je zakreslený v iHonitbě',f:g=>L.polygon(P(D.sec),{color:'#ff6b35',weight:4,fillOpacity:.1,interactive:false}).addTo(g)},
@@ -516,7 +526,7 @@ function start(){
  $('base').onclick=e=>{const b=e.target.closest('button');if(b)setBase(b.dataset.b)};
  L.polyline(ho,{color:'#fff',weight:7,opacity:.8,interactive:false}).addTo(map);L.polyline(ho,{color:'#b3122a',weight:3.5,interactive:false}).addTo(map);
  const app=k=>{const l=lay[k];if(k==='nah'){if(H)hdraw();return}if(l.on&&l.f){if(!l.g){l.g=L.layerGroup();l.f(l.g)}l.g.addTo(map)}else l.g?.remove();tiles()};
- const K=Object.keys(lay),gr=[['Zařízení',K.filter(k=>k.startsWith('z_'))],['Zvěř a lov',['nah','poz','kry','zir','u_c','u_s','u_o','sn','sec']],['Mapa',['lcr','odd','ces','vod','naz']]];
+ const K=Object.keys(lay),gr=[['Zařízení',K.filter(k=>k.startsWith('z_'))],['Zvěř a lov',['nah','poz','hou','pas','kry','zir','u_c','u_s','u_o','sn','sec']],['Mapa',['lcr','odd','ces','vod','naz']]];
  $('tg').innerHTML=gr.map(([n,a])=>`<h3>${n}</h3>`+a.filter(k=>lay[k]&&(k!=='nah'||H)).map(k=>`<label class="t"><input type="checkbox" id="l-${k}" ${lay[k].on?'checked':''}>${lay[k].ic||''}<span>${esc(lay[k].n)}${lay[k].s?`<small>${esc(lay[k].s)}</small>`:''}</span></label>`).join('')).join('');
  $('tg').onchange=e=>{const k=e.target.id.slice(2);lay[k].on=e.target.checked;app(k);try{localStorage.jedliceMapa=JSON.stringify(Object.fromEntries(K.map(k=>[k,!!lay[k].on])))}catch{}};
  $('kl').innerHTML=D.kry.map((k,i)=>`<button class="k" data-i="${i}"><b>${i+1}</b><span>${esc(k.j)}<small>${k.z} m n. m., posed ${esc(k.st)} ${k.ds<5?'přímo v krytu':m(k.ds)+' od okraje'}</small></span><span>${ha(k.ha)}</span></button>`).join('');
@@ -537,7 +547,7 @@ function start(){
  
  setBase('por');K.forEach(app);
  map.on('moveend zoomend',tiles);map.on('zoomend',()=>{if(H&&tool==='nah'&&hv>=0)hdraw()});map.on('click',e=>mir?mirNa(e.latlng.lng,e.latlng.lat):tool==='zap'?(zapCti(),zapNa(e.latlng.lng,e.latlng.lat)):tool==='meas'?(mp.push([e.latlng.lng,e.latlng.lat]),meas()):show('Místo v mapě',e.latlng.lng,e.latlng.lat));document.fonts?.ready.then(spread);
- const im=new Image;im.onload=()=>{const c=document.createElement('canvas');GW=c.width=im.width;GH=c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);G=x.getImageData(0,0,GW,GH).data};im.src='b/info.png';
+ const im=new Image;im.onload=()=>{const c=document.createElement('canvas');GW=c.width=im.width;GH=c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);G=x.getImageData(0,0,GW,GH).data};im.src='b/info.png?2';const iv=new Image;iv.onload=()=>{const c=document.createElement('canvas');c.width=iv.width;c.height=iv.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(iv,0,0);VY=x.getImageData(0,0,iv.width,iv.height).data};iv.src='b/vys.png';
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 import('./brana.js').then(m=>m.data()).then(d=>{D=d;D.ak=d.ak;start()}).catch(e=>{$('lg').textContent='Mapu se nepodařilo načíst. Obnovte stránku.';console.error(e)});

@@ -1,4 +1,4 @@
-// 3D pohled na leč: terén z info.png (4 m), povrch z mapových dlaždic, stromy podle růstových fází 2022.
+// 3D pohled na leč: terén z info.png (4 m), povrch z mapových dlaždic, stromy podle výšek korun z června 2025.
 // Otevírá ho index.html: V3D.open(kontext, číslo leče, stanoviště).
 window.V3D = (() => {
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.128.0/';
@@ -79,7 +79,7 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
       for (let f = 1; f < 6; f++) { const s = SP[f]; for (let y = y0; y < y1; y += s) for (let x = x0; x < x1; x += s) {
         const X = x + (rnd() - .5) * s * .9, Y = y + (rnd() - .5) * s * .9, q = C.info(X, Y); if (!q || q.f !== f || q.z === 1 && rnd() < .5 || q.z === 4) continue;
         if (road.has(Math.round(X / 3) + '_' + Math.round(Y / 3)) || !inside(X, Y) || l.st.some(t => Math.hypot(t.x - X, t.y - Y) < 13)) continue;
-        (q.d === 2 || q.d === 4 || q.d === 5 ? dec : con).push([X, Y, HT[f][0] + rnd() * (HT[f][1] - HT[f][0]), q.d, rnd()]) } }
+        (q.d === 2 || q.d === 4 || q.d === 5 ? dec : con).push([X, Y, q.v >= 1 ? q.v * (.82 + rnd() * .2) : HT[f][0] + rnd() * (HT[f][1] - HT[f][0]), q.d, rnd()]) } }
       const put = (A, geo, w, col, lift) => { if (!A.length) return; const M = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#fff', vertexColors: !!geo.attributes.color }), A.length), o = new THREE.Object3D(), c = new THREE.Color(); A.forEach(([x, y, H, d, r, thick], n) => { o.position.copy(V(x, y, -.3)); const R = thick || Math.max(.7, H * w); if (lift) { const b = H > 15 ? H * .38 : H > 7 ? H * .12 : 0; o.position.y += b; H -= b } o.scale.set(R, H, R); o.rotation.y = r * 6; o.updateMatrix(); M.setMatrixAt(n, o.matrix); M.setColorAt(n, c.set(col(d)).offsetHSL(0, 0, (r - .5) * .07)) }); M.frustumCulled = false; forest.add(M) };
       const shade = q => { const p = q.attributes.position, c = []; for (let n = 0; n < p.count; n++) { const v = .62 + .7 * Math.max(0, Math.min(1, p.getY(n))); c.push(v, v, v) } q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)) };
       const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, .5, 0); shade(cone); put(con, cone, .15, d => d === 3 ? '#4d7a6a' : '#2f6240', 1);
